@@ -1,0 +1,161 @@
+@model AbraqNurseryUI.Models.Site.SiteRequest
+
+@{
+    ViewData["Title"] = "Edit Site";
+    var siteId = ViewBag.SiteId;
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="icon-circle bg-teal text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="bi bi-pencil-square fs-4"></i>
+            </div>
+            <div>
+                <h3 class="mb-0 fw-bold text-dark">Edit Site</h3>
+                <p class="mb-0 text-muted small">Update nursery site information</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="row">
+        <div class="col-lg-10">
+            <form asp-action="Edit" asp-route-id="@siteId" method="post" class="needs-validation">
+                @Html.AntiForgeryToken()
+                
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4 py-2 small" role="alert"></div>
+
+                <div class="row g-4">
+                    <!-- Site Name -->
+                    <div class="col-md-6">
+                        <label asp-for="SiteName" class="form-label fw-bold text-teal small mb-1"></label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-geo text-muted"></i></span>
+                            <input asp-for="SiteName" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="e.g. Orchid Site A" />
+                        </div>
+                        <span asp-validation-for="SiteName" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="col-md-6">
+                        <label asp-for="SLocation" class="form-label fw-bold text-teal small mb-1"></label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-geo-alt text-muted"></i></span>
+                            <input asp-for="SLocation" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="e.g. Karanagar" />
+                        </div>
+                        <span asp-validation-for="SLocation" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Land Area -->
+                    <div class="col-md-6">
+                        <label asp-for="TotalLandArea" class="form-label fw-bold text-teal small mb-1">Total Land Area (Marlas)</label>
+                        <span id="kanalCalculation" class="text-muted small ms-2" style="font-weight: 400; font-style: italic;"></span>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-aspect-ratio text-muted"></i></span>
+                            <input asp-for="TotalLandArea" id="landAreaInput" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="Enter area in Marlas" />
+                        </div>
+                        <span asp-validation-for="TotalLandArea" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Site In-Charge -->
+                    <div class="col-md-6">
+                        <label asp-for="SiteInCharge" class="form-label fw-bold text-teal small mb-1"></label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-person-badge text-muted"></i></span>
+                            <input asp-for="SiteInCharge" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="Enter name of in-charge" />
+                        </div>
+                        <span asp-validation-for="SiteInCharge" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Remarks -->
+                    <div class="col-12">
+                        <label asp-for="Remaks" class="form-label fw-bold text-teal small mb-1"></label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0" style="align-items: flex-start; padding-top: 8px;">
+                                <i class="bi bi-chat-left-dots text-muted"></i>
+                            </span>
+                            <textarea asp-for="Remaks" class="form-control border-0 border-bottom rounded-0 ps-0" rows="2" placeholder="Additional notes about the site..."></textarea>
+                        </div>
+                        <span asp-validation-for="Remaks" class="text-danger small"></span>
+                    </div>
+
+                    <input type="hidden" asp-for="IsActive" />
+                </div>
+
+                <!-- Form Actions -->
+                <div class="mt-5 d-flex gap-3">
+                    <button type="submit" class="btn btn-teal px-5 py-2 fw-semibold shadow-sm" style="border-radius: 8px;">
+                        <i class="bi bi-check2-circle me-2"></i>Update Site Information
+                    </button>
+                    <a asp-action="Index" class="btn btn-link link-secondary text-decoration-none px-0">
+                        Cancel and return
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <style>
+        .form-control {
+            background-color: transparent !important;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: none !important;
+        }
+        .form-control:focus {
+            border-color: teal !important;
+            border-bottom-width: 2px !important;
+        }
+        .transparent-input {
+            margin-bottom: 0.5rem;
+        }
+        .text-teal {
+            color: teal !important;
+        }
+        .btn-teal {
+            background-color: teal !important;
+            border-color: teal !important;
+            color: white !important;
+        }
+        .btn-teal:hover {
+            background-color: #006666 !important;
+            transform: translateY(-1px);
+        }
+    </style>
+
+    <script>
+        $(document).ready(function() {
+            const $input = $('#landAreaInput');
+            const $display = $('#kanalCalculation');
+            const MARLAS_PER_KANAL = 20;
+
+            function updateKanal() {
+                const marlas = parseFloat($input.val());
+                if (!isNaN(marlas) && marlas > 0) {
+                    const kanals = Math.floor(marlas / MARLAS_PER_KANAL);
+                    const remainingMarlas = marlas % MARLAS_PER_KANAL;
+                    
+                    if (kanals > 0) {
+                        if (remainingMarlas > 0) {
+                            $display.text(`(${kanals} Kanal ${remainingMarlas} Marlas)`);
+                        } else {
+                            $display.text(`(${kanals} Kanal)`);
+                        }
+                    } else {
+                        $display.text('');
+                    }
+                } else {
+                    $display.text('');
+                }
+            }
+
+            $input.on('input', updateKanal);
+            updateKanal(); 
+        });
+    </script>
+}

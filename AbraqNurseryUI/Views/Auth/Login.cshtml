@@ -1,0 +1,441 @@
+@model AbraqNurseryUI.Models.Auth.LoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Abraq Nursery - Login</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Google Fonts: Outfit for a modern, friendly look -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #10b981; /* Emerald Green */
+            --primary-dark: #047857;
+            --accent: #d9f99d; /* Lime/Light Green */
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --bg-leaf: #ecfdf5;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-leaf);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-image: radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.1) 0%, transparent 20%),
+                              radial-gradient(circle at 90% 80%, rgba(217, 249, 157, 0.4) 0%, transparent 20%);
+        }
+
+        /* Animated Background Leaves */
+        .leaf {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: rgba(16, 185, 129, 0.15);
+            border-radius: 0 50% 0 50%;
+            animation: float 15s infinite linear;
+            z-index: -1;
+        }
+        .leaf:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; transform: rotate(45deg); width: 60px; height: 60px; }
+        .leaf:nth-child(2) { top: 70%; left: 80%; animation-delay: 2s; transform: rotate(120deg); width: 40px; height: 40px; background: rgba(217, 249, 157, 0.4); }
+        .leaf:nth-child(3) { top: 40%; left: 20%; animation-delay: 4s; transform: rotate(15deg); width: 30px; height: 30px; }
+        .leaf:nth-child(4) { top: 80%; left: 15%; animation-delay: 1s; transform: rotate(60deg); width: 80px; height: 80px; }
+        .leaf:nth-child(5) { top: 20%; left: 90%; animation-delay: 5s; transform: rotate(180deg); width: 50px; height: 50px; background: rgba(16, 185, 129, 0.2); }
+
+        @@keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1), 0 1px 2px rgba(255,255,255,0.5) inset;
+            width: 900px;
+            max-width: 95%;
+            min-height: 550px;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.6);
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @@keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* LEFT SIDE - VISUAL */
+        .visual-side {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            position: relative;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .visual-side::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('/images/loginimage.png') center/cover;
+            opacity: 0.3;
+            mix-blend-mode: overlay;
+        }
+
+        .visual-side::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            top: -50px;
+            left: -50px;
+            border-radius: 50%;
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-pill {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .visual-content h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+
+        .visual-content p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        /* RIGHT SIDE - LOGIN FORM */
+        .login-side {
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .login-header {
+            margin-bottom: 2rem;
+        }
+
+        .login-header h2 {
+            font-size: 1.8rem;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        /* Hide default browser password toggle */
+        input::-ms-reveal,
+        input::-ms-clear,
+        input::-webkit-contacts-auto-fill-button,
+        input::-webkit-credentials-auto-fill-button {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.9rem 1rem 0.9rem 2.8rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            color: var(--text-dark);
+        }
+
+        .form-control:focus {
+            background: white;
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+
+        .form-control:focus ~ .input-icon {
+            color: var(--primary);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 0;
+            font-size: 1.1rem;
+        }
+        
+        .password-toggle:hover {
+            color: var(--primary-dark);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(to right, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(16, 185, 129, 0.5);
+        }
+
+        .btn-login:hover::before {
+            left: 100%;
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .options-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .remember-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        
+        .remember-checkbox input {
+            accent-color: var(--primary);
+            width: 16px;
+            height: 16px;
+        }
+
+        .forgot-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        
+        .forgot-link:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .copyright {
+            margin-top: auto;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.8rem;
+        }
+
+        /* Mobile Responsive */
+        @@media (max-width: 900px) {
+            .main-card {
+                grid-template-columns: 1fr;
+                width: 450px;
+                min-height: auto;
+            }
+          
+            .login-side {
+                padding: 2.5rem;
+            }
+        }
+        .logo-img{
+            display: flex;
+            justify-content: center;
+            mix-blend-mode: multiply;
+            padding:10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated floaty leaves -->
+    <div class="leaf"></div>
+    <div class="leaf"></div>
+    <div class="leaf"></div>
+    <div class="leaf"></div>
+    <div class="leaf"></div>
+
+    <div class="main-card">
+        <!-- Visual Side -->
+        <div class="visual-side">
+            <div class="visual-content">
+                <div class="logo-img">
+                    <img src="~/Images/ABRAQNurserieslogo.png" alt="Logo" style="height: 180px; width: auto; vertical-align: middle; margin-right: 10px; border-radius: 6px; object-fit: contain; background: white; padding: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                </div>
+                <span class="brand-pill">
+                  
+                    Abraq Nursery
+                </span>
+                <h1>Planting<br>Your Future.</h1>
+                <p>Manage your inventory, sales, and growth in one beautiful ecosystem.</p>
+            </div>
+        </div>
+
+        <!-- Login Side -->
+        <div class="login-side">
+            <div class="login-header">
+                <h2>Welcome Back</h2>
+                <p>Please sign in to access your dashboard.</p>
+            </div>
+
+            <form asp-action="Login" asp-controller="Auth" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <div class="input-wrapper">
+                        <input asp-for="LoginRequest.Username" class="form-control" placeholder="Enter your username" required />
+                        <i class="bi bi-person input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-wrapper">
+                        <input asp-for="LoginRequest.UserPassword" type="password" id="password" class="form-control" placeholder="••••••••" required />
+                        <i class="bi bi-lock input-icon"></i>
+                        <button type="button" class="password-toggle" id="togglePassword">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="options-row">
+                    <label class="remember-checkbox">
+                        <input type="checkbox" name="RememberMe" value="true"> Remember me
+                    </label>
+                    <a href="#" class="forgot-link">Forgot Password?</a>
+                </div>
+
+                <div asp-validation-summary="All" class="text-danger text-center mb-3" style="font-size: 0.9rem;"></div>
+
+                <button type="submit" class="btn-login">
+                    Sign In <i class="bi bi-arrow-right-short" style="font-size: 1.2rem; vertical-align: middle;"></i>
+                </button>
+
+                <div class="copyright">
+                    &copy; @DateTime.Now.Year Abraq Nursery. Grown with ❤️
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('togglePassword').onclick = function(){
+            const p = document.getElementById('password');
+            const i = this.querySelector('i');
+            if(p.type==='password'){ p.type='text'; i.classList.replace('bi-eye','bi-eye-slash'); }
+            else{ p.type='password'; i.classList.replace('bi-eye-slash','bi-eye'); }
+        };
+    </script>
+</body>
+</html>

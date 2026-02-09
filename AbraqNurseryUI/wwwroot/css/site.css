@@ -1,0 +1,222 @@
+/* ========================================
+   GLOBAL & TYPOGRAPHY
+   ======================================== */
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    margin: 0;
+    background-color: #f7f7fb;
+    min-height: 100vh;
+    position: relative;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body.with-shell {
+    background: #f2f4f8;
+    padding-top: 78px;
+}
+
+/* ========================================
+   TOPBAR - Dark Teal Gradient
+   ======================================== */
+.app-topbar {
+    padding: 0.7rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, teal 0%, #074949 100%) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 78px;
+    z-index: 1100;
+    color: white;
+    flex-wrap: nowrap !important;
+    flex-direction: row !important;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* ========================================
+   USER PILL DROPDOWN
+   ======================================== */
+.user-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1.3rem;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+    color: white;
+    font-weight: 500;
+}
+
+.user-pill:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.app-topbar .dropdown-menu {
+    z-index: 2000 !important;
+    margin-top: 0.5rem !important;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    padding: 0.75rem 0;
+    min-width: 210px;
+}
+
+/* ========================================
+   SIDEBAR - Gradient + Mobile Support
+   ======================================== */
+.app-sidebar {
+    width: 240px;
+    background: linear-gradient(135deg, teal 0%, #074949 100%);
+    color: white;
+    position: fixed;
+    top: 78px;
+    left: 0;
+    bottom: 0;
+    overflow-y: auto;
+    box-shadow: 8px 0 40px rgba(0, 128, 128, 0.4);
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    z-index: 1300;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    padding-bottom: 2rem;
+}
+
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        top: 0;
+        width: 240px;
+        transform: translateX(-100%);
+        z-index: 1400;
+    }
+
+    .app-sidebar.open {
+        transform: translateX(0);
+    }
+}
+
+@media (min-width: 992px) {
+    .app-sidebar {
+        transform: none !important;
+    }
+}
+
+.sidebar-nav {
+    padding: 0.5rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.8rem 1rem;
+    border-radius: 1rem;
+    color: white !important;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+}
+
+.sidebar-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: #00ff9d;
+    transform: scaleY(0);
+    transition: transform 0.35s ease;
+}
+
+.sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.sidebar-link:hover::before,
+.sidebar-link.active::before {
+    transform: scaleY(1);
+}
+
+.sidebar-link.active {
+    background: rgba(255, 255, 255, 0.18);
+    font-weight: 600;
+}
+
+/* ========================================
+   LAYOUT
+   ======================================== */
+.app-shell {
+    display: flex;
+    min-height: calc(100vh - 78px);
+}
+
+.app-main {
+    flex: 1;
+    margin-left: 240px;
+    transition: margin-left 0.35s ease;
+    padding: 1.5rem !important;
+}
+
+@media (max-width: 991.98px) {
+    .app-main {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+.app-content {
+    background: #f2f4f8;
+    width: 100%;
+}
+
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 1280;
+}
+
+.sidebar-backdrop.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.text-teal {
+    color: teal !important;
+}
+
+.bg-teal {
+    background-color: teal !important;
+}

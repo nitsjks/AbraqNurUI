@@ -1,0 +1,104 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dashboard-welcome">
+    <div class="welcome-card">
+        <h1>Welcome to Abraq Nursery Dashboard</h1>
+        <p>Manage your sites, inventory, and growth from here.</p>
+        
+        <div class="stats-grid mt-4">
+            <div class="stat-item">
+                <div class="stat-icon"><i class="bi bi-tree"></i></div>
+                <div class="stat-info">
+                    <h3>0</h3>
+                    <p>Total Sites</p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+                <div class="stat-info">
+                    <h3>0</h3>
+                    <p>Total Plants</p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon"><i class="bi bi-people"></i></div>
+                <div class="stat-info">
+                    <h3>1</h3>
+                    <p>Active Users</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-welcome {
+        padding: 2rem;
+    }
+
+    .welcome-card {
+        background: white;
+        padding: 3rem;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        border: 1px solid #edf2f7;
+    }
+
+    .welcome-card h1 {
+        color: #1a202c;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .welcome-card p {
+        color: #718096;
+        font-size: 1.1rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .stat-item {
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border: 1px solid #e2e8f0;
+        transition: transform 0.3s ease;
+    }
+
+    .stat-item:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        background: teal;
+        color: white;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .stat-info h3 {
+        margin: 0;
+        font-weight: 700;
+        color: #2d3748;
+    }
+
+    .stat-info p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: #a0aec0;
+    }
+</style>
