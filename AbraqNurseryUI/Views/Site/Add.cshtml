@@ -50,10 +50,12 @@
                     <!-- Land Area -->
                     <div class="col-md-6">
                         <label asp-for="TotalLandArea" class="form-label fw-bold text-teal small mb-1">Total Land Area (Marlas)</label>
-                        <span id="kanalCalculation" class="text-muted small ms-2" style="font-weight: 400; font-style: italic;"></span>
                         <div class="input-group transparent-input">
                             <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-aspect-ratio text-muted"></i></span>
-                            <input asp-for="TotalLandArea" id="landAreaInput" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="Enter area in Marlas" />
+                            <input asp-for="TotalLandArea" id="landAreaInput" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="Enter area in Marlas" oninput="calculateKanal()" />
+                        </div>
+                        <div id="kanalPreview" class="mt-1 small text-teal fw-bold" style="display: none;">
+                            <i class="bi bi-info-circle me-1"></i>Equivalent to: <span id="kanalValue">0.00</span> Kanal
                         </div>
                         <span asp-validation-for="TotalLandArea" class="text-danger small"></span>
                     </div>
@@ -128,33 +130,25 @@
     </style>
 
     <script>
-        $(document).ready(function() {
-            const $input = $('#landAreaInput');
-            const $display = $('#kanalCalculation');
-            const MARLAS_PER_KANAL = 20;
-
-            function updateKanal() {
-                const marlas = parseFloat($input.val());
-                if (!isNaN(marlas) && marlas > 0) {
-                    const kanals = Math.floor(marlas / MARLAS_PER_KANAL);
-                    const remainingMarlas = marlas % MARLAS_PER_KANAL;
-                    
-                    if (kanals > 0) {
-                        if (remainingMarlas > 0) {
-                            $display.text(`(${kanals} Kanal ${remainingMarlas} Marlas)`);
-                        } else {
-                            $display.text(`(${kanals} Kanal)`);
-                        }
-                    } else {
-                        $display.text('');
-                    }
-                } else {
-                    $display.text('');
-                }
+        function calculateKanal() {
+            var areaInput = document.getElementById('landAreaInput');
+            var kanalPreview = document.getElementById('kanalPreview');
+            var kanalValue = document.getElementById('kanalValue');
+            
+            var marlas = parseFloat(areaInput.value);
+            
+            if (!isNaN(marlas) && marlas > 0) {
+                var kanals = marlas / 20;
+                kanalValue.innerText = kanals.toFixed(2);
+                kanalPreview.style.display = 'block';
+            } else {
+                kanalPreview.style.display = 'none';
             }
-
-            $input.on('input', updateKanal);
-            updateKanal(); 
+        }
+        
+        // Initial check if editing or redirected with value
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateKanal();
         });
     </script>
 }
