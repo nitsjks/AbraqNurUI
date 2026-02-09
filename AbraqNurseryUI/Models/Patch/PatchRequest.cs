@@ -5,6 +5,9 @@ namespace AbraqNurseryUI.Models.Patch
 {
     public class PatchRequest
     {
+        [JsonPropertyName("patchID")]
+        public int PatchID { get; set; }
+
         [Required]
         [Display(Name = "Site")]
         [JsonPropertyName("siteIDFK")]

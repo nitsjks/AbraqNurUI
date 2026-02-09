@@ -2,11 +2,27 @@ using AbraqNurseryUI.Options;
 using AbraqNurseryUI.Services.Auth;
 using AbraqNurseryUI.Services.Site;
 using AbraqNurseryUI.Services.Patch;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Configure Kestrel limits to prevent HTTP 400 errors due to large headers/cookies
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestHeadersTotalSize = 32768; // 32KB
+});
+
+// Configure Data Protection to persist keys (prevents 400 errors on app restarts)
+var keysPath = Path.Combine(builder.Environment.ContentRootPath, "keys");
+if (!Directory.Exists(keysPath)) Directory.CreateDirectory(keysPath);
+
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(keysPath))
+    .SetApplicationName("AbraqOrchidNursery");
 
 // Add Session
 builder.Services.AddSession(options =>

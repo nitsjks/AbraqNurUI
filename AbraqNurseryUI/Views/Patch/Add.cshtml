@@ -33,7 +33,7 @@
                         <label asp-for="SiteIDFK" class="form-label fw-bold text-teal small mb-1">Site</label>
                         <div class="input-group transparent-input">
                             <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-geo-alt text-muted"></i></span>
-                            <select asp-for="SiteIDFK" class="form-select border-0 border-bottom rounded-0 ps-0">
+                            <select asp-for="SiteIDFK" class="form-select border-0 border-bottom rounded-0 ps-0 bg-light-subtle shadow-none text-dark fw-medium" style="cursor: pointer;">
                                 <option value="">-- Select Site --</option>
                                 @foreach (var site in sites)
                                 {
@@ -162,5 +162,10 @@
 
     .form-select {
         font-size: 0.95rem;
+    }
+
+    .bg-light-subtle {
+        background-color: #f8f9fa;
+        border: 1px solid #edf2f7 !important;
     }
 </style>

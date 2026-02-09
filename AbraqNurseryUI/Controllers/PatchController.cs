@@ -142,6 +142,134 @@ namespace AbraqNurseryUI.Controllers
             return View(request);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
+            if (session == null || string.IsNullOrWhiteSpace(session.Token))
+            {
+                return RedirectToAction("Login", "Auth");
+            }
+
+            try
+            {
+                await LoadSitesForDropdown(ct);
+                var response = await _patchService.GetPatchByIdAsync(id, session.Token, ct);
+
+                if (response?.IsSuccess == true && response.ResponseData != null)
+                {
+                    var editRequest = new PatchRequest
+                    {
+                        PatchID = response.ResponseData.PatchID,
+                        SiteIDFK = response.ResponseData.SiteIDFK,
+                        PatchCode = response.ResponseData.PatchCode ?? string.Empty,
+                        Area = response.ResponseData.Area ?? 0,
+                        Remaks = response.ResponseData.Remaks,
+                        IsActive = response.ResponseData.IsActive ?? 1
+                    };
+                    return View(editRequest);
+                }
+
+                TempData["ErrorMessage"] = response?.Message ?? "Failed to load patch details.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] = "A connection error occurred. Please try again later.";
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(PatchRequest request, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+            {
+                await LoadSitesForDropdown(ct);
+                return View(request);
+            }
+
+            var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
+            if (session == null || string.IsNullOrWhiteSpace(session.Token))
+            {
+                return RedirectToAction("Login", "Auth");
+            }
+
+            try
+            {
+                var response = await _patchService.UpdatePatchAsync(request, session.Token, ct);
+
+                if (response?.IsSuccess == true)
+                {
+                    TempData["SuccessMessage"] = response.Message ?? "Patch updated successfully!";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                ModelState.AddModelError("", response?.Message ?? "Failed to update patch. Please try again.");
+            }
+            catch (Exception)
+            {
+                ModelState.AddModelError("", "A connection error occurred. Please try again later.");
+            }
+
+            await LoadSitesForDropdown(ct);
+            return View(request);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id, CancellationToken ct)
+        {
+            var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
+            if (session == null || string.IsNullOrWhiteSpace(session.Token))
+            {
+                return RedirectToAction("Login", "Auth");
+            }
+
+            try
+            {
+                // To perform a soft delete as requested, we first fetch the patch 
+                // and then update it with IsActive = 0
+                var patchResponse = await _patchService.GetPatchByIdAsync(id, session.Token, ct);
+                
+                if (patchResponse?.IsSuccess == true && patchResponse.ResponseData != null)
+                {
+                    var patch = patchResponse.ResponseData;
+                    var deleteRequest = new PatchRequest
+                    {
+                        PatchID = patch.PatchID,
+                        SiteIDFK = patch.SiteIDFK,
+                        PatchCode = patch.PatchCode ?? string.Empty,
+                        Area = patch.Area ?? 0,
+                        Remaks = patch.Remaks,
+                        IsActive = 0 // Soft delete
+                    };
+
+                    var response = await _patchService.UpdatePatchAsync(deleteRequest, session.Token, ct);
+
+                    if (response?.IsSuccess == true)
+                    {
+                        TempData["SuccessMessage"] = "Patch deleted successfully!";
+                    }
+                    else
+                    {
+                        TempData["ErrorMessage"] = response?.Message ?? "Failed to delete patch.";
+                    }
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = patchResponse?.Message ?? "Patch not found.";
+                }
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] = "A connection error occurred while deleting the patch.";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
         private async Task LoadSitesForDropdown(CancellationToken ct)
         {
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);

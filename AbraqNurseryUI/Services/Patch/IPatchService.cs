@@ -7,5 +7,7 @@ namespace AbraqNurseryUI.Services.Patch
     {
         Task<ApiResponse<object>?> AddPatchAsync(PatchRequest request, string token, CancellationToken ct = default);
         Task<ApiResponse<List<PatchMaster>>?> GetAllPatchesAsync(string token, int? siteId = null, CancellationToken ct = default);
+        Task<ApiResponse<PatchMaster>?> GetPatchByIdAsync(int patchId, string token, CancellationToken ct = default);
+        Task<ApiResponse<object>?> UpdatePatchAsync(PatchRequest request, string token, CancellationToken ct = default);
     }
 }

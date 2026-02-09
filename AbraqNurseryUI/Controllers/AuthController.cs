@@ -27,9 +27,11 @@ namespace AbraqNurseryUI.Controllers
         [HttpGet]
         public IActionResult Login()
         {
-            if (HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession) is not null)
+            // Clear existing session to ensure fresh state if they hit Login page
+            // This can help resolve some HTTP 400 issues with stale session cookies
+            if (HttpContext.Session.Keys.Any())
             {
-                return RedirectToAction("Index", "Dashboard");
+                HttpContext.Session.Clear();
             }
 
             var viewModel = new LoginViewModel
