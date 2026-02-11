@@ -2,6 +2,10 @@ using AbraqNurseryUI.Options;
 using AbraqNurseryUI.Services.Auth;
 using AbraqNurseryUI.Services.Site;
 using AbraqNurseryUI.Services.Patch;
+using AbraqNurseryUI.Services.Line;
+using AbraqNurseryUI.Services.Gape;
+using AbraqNurseryUI.Services.Variety;
+
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 
@@ -45,6 +49,10 @@ builder.Services.AddHttpClient();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ISiteService, SiteService>();
 builder.Services.AddScoped<IPatchService, PatchService>();
+builder.Services.AddScoped<ILineService, LineService>();
+builder.Services.AddScoped<IGapeService, GapeService>();
+builder.Services.AddScoped<IVarietyService, VarietyService>();
+
 
 var app = builder.Build();
 

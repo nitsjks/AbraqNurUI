@@ -1,0 +1,169 @@
+@model AbraqNurseryUI.Models.Line.LineRequest
+
+@{
+    ViewData["Title"] = "Edit Line";
+    var sites = ViewBag.Sites as List<AbraqNurseryUI.Models.Site.SiteMaster> ?? new List<AbraqNurseryUI.Models.Site.SiteMaster>();
+    var patches = ViewBag.Patches as List<AbraqNurseryUI.Models.Patch.PatchMaster> ?? new List<AbraqNurseryUI.Models.Patch.PatchMaster>();
+    var selectedSiteId = ViewBag.SelectedSiteId as int?;
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="icon-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="bi bi-pencil-square fs-4"></i>
+            </div>
+            <div>
+                <h3 class="mb-0 fw-bold text-dark">Edit Line</h3>
+                <p class="mb-0 text-muted small">Update details for nursery line @Model.LineCode</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-10">
+            <form asp-action="Edit" method="post" class="needs-validation">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="LineId" />
+                <input type="hidden" asp-for="IsActive" />
+                
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4 py-2 small" role="alert"></div>
+
+                <div class="row g-4">
+                    <!-- Site Selection -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-success small mb-1">Select Site *</label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-geo text-muted"></i></span>
+                            <select id="siteDropdown" class="form-select border-0 border-bottom rounded-0 ps-0" required onchange="loadPatches()">
+                                <option value="">-- Select Site --</option>
+                                @foreach (var site in sites)
+                                {
+                                    <!option value="@site.SiteId" @(selectedSiteId == site.SiteId ? "selected" : "")>@site.SiteName</!option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Patch Selection -->
+                    <div class="col-md-6">
+                        <label asp-for="PatchIdFK" class="form-label fw-bold text-success small mb-1">Select Patch *</label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-patch-check text-muted"></i></span>
+                            <select asp-for="PatchIdFK" id="patchDropdown" class="form-select border-0 border-bottom rounded-0 ps-0" required>
+                                <option value="">-- Select Site First --</option>
+                                @foreach (var patch in patches)
+                                {
+                                    <!option value="@patch.PatchID" @(Model.PatchIdFK == patch.PatchID ? "selected" : "")>@patch.PatchCode</!option>
+                                }
+                            </select>
+                        </div>
+                        <span asp-validation-for="PatchIdFK" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Line Code -->
+                    <div class="col-md-6">
+                        <label asp-for="LineCode" class="form-label fw-bold text-success small mb-1"></label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-hash text-muted"></i></span>
+                            <input asp-for="LineCode" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="e.g. LN-001" required />
+                        </div>
+                        <span asp-validation-for="LineCode" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Remarks -->
+                    <div class="col-12">
+                        <label asp-for="Remaks" class="form-label fw-bold text-success small mb-1"></label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0" style="align-items: flex-start; padding-top: 8px;">
+                                <i class="bi bi-chat-left-dots text-muted"></i>
+                            </span>
+                            <textarea asp-for="Remaks" class="form-control border-0 border-bottom rounded-0 ps-0" rows="2" placeholder="Additional notes about the line..."></textarea>
+                        </div>
+                        <span asp-validation-for="Remaks" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="mt-5 d-flex gap-3">
+                    <button type="submit" class="btn btn-success px-5 py-2 fw-semibold shadow-sm" style="border-radius: 8px;">
+                        <i class="bi bi-check2-circle me-2"></i>Update Line Information
+                    </button>
+                    <a asp-action="Index" class="btn btn-link link-secondary text-decoration-none px-0">
+                        Cancel and return
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <style>
+        .form-control, .form-select {
+            background-color: transparent !important;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: none !important;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #198754 !important;
+            border-bottom-width: 2px !important;
+        }
+        .transparent-input {
+            margin-bottom: 0.5rem;
+        }
+        .icon-circle {
+            background-color: #198754 !important;
+        }
+        .btn-success {
+            background-color: #198754 !important;
+            border-color: #198754 !important;
+        }
+        .btn-success:hover {
+            background-color: #157347 !important;
+            transform: translateY(-1px);
+        }
+        .text-success {
+            color: #198754 !important;
+        }
+    </style>
+
+    <script>
+        function loadPatches() {
+            const siteId = document.getElementById('siteDropdown').value;
+            const patchDropdown = document.getElementById('patchDropdown');
+            
+            // Clear current patches
+            patchDropdown.innerHTML = '<option value="">-- Loading Patches... --</option>';
+            
+            if (!siteId) {
+                patchDropdown.innerHTML = '<option value="">-- Select Site First --</option>';
+                return;
+            }
+
+            fetch(`/Line/GetPatchesBySite?siteId=${siteId}`)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.isSuccess) {
+                        patchDropdown.innerHTML = '<option value="">-- Select Patch --</option>';
+                        result.data.forEach(patch => {
+                            const option = document.createElement('option');
+                            option.value = patch.patchID;
+                            option.textContent = patch.patchCode;
+                            patchDropdown.appendChild(option);
+                        });
+                    } else {
+                        patchDropdown.innerHTML = '<option value="">-- No Patches Found --</option>';
+                        console.error('Failed to load patches:', result.message);
+                    }
+                })
+                .catch(error => {
+                    patchDropdown.innerHTML = '<option value="">-- Error Loading Patches --</option>';
+                    console.error('Error fetching patches:', error);
+                });
+        }
+    </script>
+}

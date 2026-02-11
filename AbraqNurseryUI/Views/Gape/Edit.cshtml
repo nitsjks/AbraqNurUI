@@ -1,0 +1,259 @@
+@model AbraqNurseryUI.Models.Gape.GapeRequest
+
+@{
+    ViewData["Title"] = "Edit Gape";
+    var sites = ViewBag.Sites as List<AbraqNurseryUI.Models.Site.SiteMaster> ?? new List<AbraqNurseryUI.Models.Site.SiteMaster>();
+    var patches = ViewBag.Patches as List<AbraqNurseryUI.Models.Patch.PatchMaster> ?? new List<AbraqNurseryUI.Models.Patch.PatchMaster>();
+    var lines = ViewBag.Lines as List<AbraqNurseryUI.Models.Line.LineMaster> ?? new List<AbraqNurseryUI.Models.Line.LineMaster>();
+    var selectedSiteId = ViewBag.SelectedSiteId as int?;
+    var selectedPatchId = ViewBag.SelectedPatchId as int?;
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="icon-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="bi bi-pencil fs-4"></i>
+            </div>
+            <div>
+                <h3 class="mb-0 fw-bold text-dark">Edit Gape Entry</h3>
+                <p class="mb-0 text-muted small">Update tree replacement or gap filling information</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-10">
+            <form asp-action="Edit" method="post" class="needs-validation">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="GapId" />
+                
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4 py-2 small" role="alert"></div>
+
+                <div class="row g-4">
+                    <!-- Triple Dependent Dropdowns -->
+                    <!-- 1. Site Selection -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-success small mb-1">Select Site *</label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-geo text-muted"></i></span>
+                            <select id="siteDropdown" name="siteId" class="form-select border-0 border-bottom rounded-0 ps-0" required onchange="loadPatches()">
+                                <option value="">-- Select Site --</option>
+                                @foreach (var site in sites)
+                                {
+                                    <!option value="@site.SiteId" @(selectedSiteId == site.SiteId ? "selected" : "")>@site.SiteName</!option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 2. Patch Selection -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-success small mb-1">Select Patch *</label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-patch-check text-muted"></i></span>
+                            <select id="patchDropdown" name="patchId" class="form-select border-0 border-bottom rounded-0 ps-0" required onchange="loadLines()">
+                                <option value="">-- Select Site First --</option>
+                                @foreach (var patch in patches)
+                                {
+                                    <!option value="@patch.PatchID" @(selectedPatchId == patch.PatchID ? "selected" : "")>@patch.PatchCode</!option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 3. Line Selection (Target FK) -->
+                    <div class="col-md-4">
+                        <label asp-for="LineIdFK" class="form-label fw-bold text-success small mb-1">Select Line *</label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-diagram-2 text-muted"></i></span>
+                            <select asp-for="LineIdFK" id="lineDropdown" class="form-select border-0 border-bottom rounded-0 ps-0" required>
+                                <option value="">-- Select Patch First --</option>
+                                @foreach (var line in lines)
+                                {
+                                    <!option value="@line.LineId" @(Model.LineIdFK == line.LineId ? "selected" : "")>@line.LineCode</!option>
+                                }
+                            </select>
+                        </div>
+                        <span asp-validation-for="LineIdFK" class="text-danger small"></span>
+                    </div>
+
+
+
+                    <!-- Gape Details -->
+                    <div class="col-md-3">
+                        <label asp-for="GapCode" class="form-label fw-bold text-success small mb-1">Gap Code *</label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-hash text-muted"></i></span>
+                            <input asp-for="GapCode" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="e.g. GP-001" required />
+                        </div>
+                        <span asp-validation-for="GapCode" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="NoOfTrees" class="form-label fw-bold text-success small mb-1">Number of Trees *</label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-tree text-muted"></i></span>
+                            <input asp-for="NoOfTrees" type="number" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="Qty" required />
+                        </div>
+                        <span asp-validation-for="NoOfTrees" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="TreeVariety" class="form-label fw-bold text-success small mb-1">Tree Variety *</label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-flower1 text-muted"></i></span>
+                            <select asp-for="TreeVariety" class="form-select border-0 border-bottom rounded-0 ps-0" required>
+                                <option value="">-- Select Variety --</option>
+                                @if (ViewBag.Varieties != null)
+                                {
+                                    foreach (var variety in (List<AbraqNurseryUI.Models.Variety.VarietyMaster>)ViewBag.Varieties)
+                                    {
+                                        <!option value="@variety.TreeVarietyName" @(Model.TreeVariety == variety.TreeVarietyName ? "selected" : "")>@variety.TreeVarietyName</!option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <span asp-validation-for="TreeVariety" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Remaks" class="form-label fw-bold text-success small mb-1">Remarks</label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0" style="align-items: flex-start; padding-top: 8px;">
+                                <i class="bi bi-chat-left-dots text-muted"></i>
+                            </span>
+                            <textarea asp-for="Remaks" class="form-control border-0 border-bottom rounded-0 ps-0" rows="2" placeholder="Additional notes..."></textarea>
+                        </div>
+                        <span asp-validation-for="Remaks" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="IsActive" class="form-label fw-bold text-success small mb-1">Status</label>
+                        <div class="input-group transparent-input">
+                            <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-toggle-on text-muted"></i></span>
+                            <select asp-for="IsActive" class="form-select border-0 border-bottom rounded-0 ps-0">
+                                <option value="1">Active</option>
+                                <option value="0">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="mt-5 d-flex gap-3">
+                    <button type="submit" class="btn btn-success px-5 py-2 fw-semibold shadow-sm" style="border-radius: 8px;">
+                        <i class="bi bi-check2-circle me-2"></i>Update Gape Entry
+                    </button>
+                    <a asp-action="Index" class="btn btn-link link-secondary text-decoration-none px-0">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <style>
+        .form-control, .form-select {
+            background-color: transparent !important;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: none !important;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #198754 !important;
+            border-bottom-width: 2px !important;
+        }
+        .transparent-input {
+            margin-bottom: 0.5rem;
+        }
+        .icon-circle {
+            background-color: #198754 !important;
+        }
+        .btn-success {
+            background-color: #198754 !important;
+            border-color: #198754 !important;
+        }
+        .btn-success:hover {
+            background-color: #157347 !important;
+            transform: translateY(-1px);
+        }
+        .text-success {
+            color: #198754 !important;
+        }
+    </style>
+
+    <script>
+        function loadPatches() {
+            const siteId = document.getElementById('siteDropdown').value;
+            const patchDropdown = document.getElementById('patchDropdown');
+            const lineDropdown = document.getElementById('lineDropdown');
+            
+            // Reset dependent dropdowns
+            patchDropdown.innerHTML = '<option value="">-- Loading Patches... --</option>';
+            lineDropdown.innerHTML = '<option value="">-- Select Patch First --</option>';
+            
+            if (!siteId) {
+                patchDropdown.innerHTML = '<option value="">-- Select Site First --</option>';
+                return;
+            }
+
+            fetch(`/Gape/GetPatchesBySite?siteId=${siteId}`)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.isSuccess) {
+                        patchDropdown.innerHTML = '<option value="">-- Select Patch --</option>';
+                        result.data.forEach(patch => {
+                            const option = document.createElement('option');
+                            option.value = patch.patchID;
+                            option.textContent = patch.patchCode;
+                            patchDropdown.appendChild(option);
+                        });
+                    } else {
+                        patchDropdown.innerHTML = '<option value="">-- No Patches Found --</option>';
+                    }
+                })
+                .catch(error => {
+                    patchDropdown.innerHTML = '<option value="">-- Error --</option>';
+                    console.error('Error fetching patches:', error);
+                });
+        }
+
+        function loadLines() {
+            const patchId = document.getElementById('patchDropdown').value;
+            const lineDropdown = document.getElementById('lineDropdown');
+            
+            // Clear current lines
+            lineDropdown.innerHTML = '<option value="">-- Loading Lines... --</option>';
+            
+            if (!patchId) {
+                lineDropdown.innerHTML = '<option value="">-- Select Patch First --</option>';
+                return;
+            }
+
+            fetch(`/Gape/GetLinesByPatch?patchId=${patchId}`)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.isSuccess) {
+                        lineDropdown.innerHTML = '<option value="">-- Select Line --</option>';
+                        result.data.forEach(line => {
+                            const option = document.createElement('option');
+                            option.value = line.lineId;
+                            option.textContent = line.lineCode;
+                            lineDropdown.appendChild(option);
+                        });
+                    } else {
+                        lineDropdown.innerHTML = '<option value="">-- No Lines Found --</option>';
+                    }
+                })
+                .catch(error => {
+                    lineDropdown.innerHTML = '<option value="">-- Error --</option>';
+                    console.error('Error fetching lines:', error);
+                });
+        }
+    </script>
+}

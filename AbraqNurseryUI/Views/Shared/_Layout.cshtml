@@ -146,6 +146,60 @@
                     </a>
                 </div>
 
+                <a class="sidebar-link" href="#" onclick="toggleChildren(this)">
+                    <i class="bi bi-diagram-2"></i>
+                    <span>Lines</span>
+                    <i class="fas fa-chevron-down ms-auto sidebar-chevron @(currentController == "Line" ? "rotated" : "")"></i>
+                </a>
+                <div class="sidebar-children @(currentController == "Line" ? "show" : "")">
+                    <a class="sidebar-link child-link @(currentController == "Line" && currentAction == "Add" ? "active" : "")" 
+                       asp-controller="Line" asp-action="Add">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>Add lines</span>
+                    </a>
+                    <a class="sidebar-link child-link @(currentController == "Line" && currentAction == "Index" ? "active" : "")" 
+                       asp-controller="Line" asp-action="Index">
+                        <i class="bi bi-list-ul"></i>
+                        <span>View lines</span>
+                    </a>
+                </div>
+
+                <a class="sidebar-link" href="#" onclick="toggleChildren(this)">
+                    <i class="bi bi-scissors"></i>
+                    <span>Gapes</span>
+                    <i class="fas fa-chevron-down ms-auto sidebar-chevron @(currentController == "Gape" ? "rotated" : "")"></i>
+                </a>
+                <div class="sidebar-children @(currentController == "Gape" ? "show" : "")">
+                    <a class="sidebar-link child-link @(currentController == "Gape" && currentAction == "Add" ? "active" : "")" 
+                       asp-controller="Gape" asp-action="Add">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>Add gapes</span>
+                    </a>
+                    <a class="sidebar-link child-link @(currentController == "Gape" && currentAction == "Index" ? "active" : "")" 
+                       asp-controller="Gape" asp-action="Index">
+                        <i class="bi bi-list-ul"></i>
+                        <span>View gapes</span>
+                    </a>
+                </div>
+
+                <a class="sidebar-link" href="#" onclick="toggleChildren(this)">
+                    <i class="bi bi-flower2"></i>
+                    <span>Variety</span>
+                    <i class="fas fa-chevron-down ms-auto sidebar-chevron @(currentController == "Variety" ? "rotated" : "")"></i>
+                </a>
+                <div class="sidebar-children @(currentController == "Variety" ? "show" : "")">
+                    <a class="sidebar-link child-link @(currentController == "Variety" && currentAction == "Add" ? "active" : "")" 
+                       asp-controller="Variety" asp-action="Add">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>Add variety</span>
+                    </a>
+                    <a class="sidebar-link child-link @(currentController == "Variety" && currentAction == "Index" ? "active" : "")" 
+                       asp-controller="Variety" asp-action="Index">
+                        <i class="bi bi-list-ul"></i>
+                        <span>View variety</span>
+                    </a>
+                </div>
+
             </nav>
         </aside>
 

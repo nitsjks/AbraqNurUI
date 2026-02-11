@@ -1,0 +1,91 @@
+@model AbraqNurseryUI.Models.Variety.VarietyMaster
+
+@{
+    ViewData["Title"] = "Edit Variety";
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="icon-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="bi bi-pencil fs-4"></i>
+            </div>
+            <div>
+                <h3 class="mb-0 fw-bold text-dark">Edit Variety</h3>
+                <p class="mb-0 text-muted small">Update tree variety information</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="Edit" method="post" class="needs-validation">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="TreeVarietyId" />
+                        <!-- Hidden IsActive field to ensure it is preserved -->
+                        <input type="hidden" asp-for="IsActive" />
+                        
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4 py-2 small" role="alert"></div>
+
+                        <div class="row g-4">
+                            <div class="col-md-12">
+                                <label asp-for="TreeVarietyName" class="form-label fw-bold text-success small mb-1">Variety Name *</label>
+                                <div class="input-group transparent-input">
+                                    <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-flower2 text-muted"></i></span>
+                                    <input asp-for="TreeVarietyName" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="e.g. Valencia Orange, Kinnow" required />
+                                </div>
+                                <span asp-validation-for="TreeVarietyName" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="mt-5 d-flex align-items-center gap-3">
+                            <button type="submit" class="btn btn-success px-5 py-2 fw-semibold shadow-sm rounded-3">
+                                <i class="bi bi-check2-circle me-2"></i>Update Variety
+                            </button>
+                            <a asp-action="Index" class="btn btn-link link-secondary text-decoration-none px-0">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <style>
+        .form-control, .form-select {
+            background-color: transparent !important;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: none !important;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #198754 !important;
+            border-bottom-width: 2px !important;
+        }
+        .transparent-input {
+            margin-bottom: 0.5rem;
+        }
+        .icon-circle {
+            background-color: #198754 !important;
+        }
+        .text-success {
+            color: #198754 !important;
+        }
+        .btn-success {
+            background-color: #198754 !important;
+            border-color: #198754 !important;
+        }
+        .btn-success:hover {
+            background-color: #157347 !important;
+            transform: translateY(-1px);
+        }
+    </style>
+}

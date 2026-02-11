@@ -1,0 +1,275 @@
+@model List<AbraqNurseryUI.Models.Gape.GapeMaster>
+
+@{
+    ViewData["Title"] = "View Gapes";
+    var sites = ViewBag.Sites as List<AbraqNurseryUI.Models.Site.SiteMaster> ?? new List<AbraqNurseryUI.Models.Site.SiteMaster>();
+    var selectedSiteId = ViewBag.SelectedSiteId as int?;
+    var selectedPatchId = ViewBag.SelectedPatchId as int?;
+    var selectedLineId = ViewBag.SelectedLineId as int?;
+}
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">View Gapes</h3>
+            <p class="text-muted small">Manage and filter nursery gape entries</p>
+        </div>
+        <a asp-action="Add" class="btn btn-success rounded-3 px-4 shadow-sm">
+            <i class="bi bi-plus-circle me-2"></i>Add Gape
+        </a>
+    </div>
+
+    <!-- Triple Dropdown Filter Section -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+        <div class="card-body p-4 bg-white">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold text-success small mb-1">Site</label>
+                    <select id="siteFilter" class="form-select border-0 border-bottom rounded-0 ps-0" onchange="loadPatches()">
+                        <option value="">-- Select Site --</option>
+                        @foreach (var site in sites)
+                        {
+                            <!option value="@site.SiteId" @(selectedSiteId == site.SiteId ? "selected" : "")>@site.SiteName</!option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold text-success small mb-1">Patch</label>
+                    <select id="patchFilter" class="form-select border-0 border-bottom rounded-0 ps-0" onchange="loadLines()">
+                        <option value="">-- Select Site First --</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold text-success small mb-1">Line</label>
+                    <select id="lineFilter" class="form-select border-0 border-bottom rounded-0 ps-0">
+                        <option value="">-- Select Patch First --</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-success w-100 rounded-3 py-2 fw-semibold" onclick="applyFilter()">
+                        <i class="bi bi-funnel me-2"></i>Apply Filter
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="bg-white rounded-4 shadow-sm border-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 py-3 text-success fw-bold small text-uppercase">Gap Code</th>
+                        <th class="py-3 text-success fw-bold small text-uppercase">Line</th>
+                        <th class="py-3 text-success fw-bold small text-uppercase">No. of Trees</th>
+                        <th class="py-3 text-success fw-bold small text-uppercase">Variety</th>
+                        <th class="py-3 text-success fw-bold small text-uppercase text-center">Status</th>
+                        <th class="pe-4 py-3 text-success fw-bold small text-uppercase text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var gape in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 py-3">
+                                    <span class="fw-bold text-dark">@gape.GapCode</span>
+                                </td>
+                                <td class="py-3 text-muted">@gape.LineCode</td>
+                                <td class="py-3">@gape.NoOfTrees</td>
+                                <td class="py-3">@gape.TreeVariety</td>
+                                <td class="py-3 text-center">
+                                    @if (gape.IsActive == 1)
+                                    {
+                                        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill small">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill small">Inactive</span>
+                                    }
+                                </td>
+                                <td class="pe-4 py-3 text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a asp-action="Edit" asp-route-id="@gape.GapId" class="btn btn-sm btn-outline-success" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@gape.GapId" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger delete-btn" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="bi bi-funnel fs-1 d-block mb-3 opacity-25"></i>
+                                    @if (selectedLineId.HasValue)
+                                    {
+                                        <p class="mb-0 fw-semibold">No gapes found for the selected line.</p>
+                                    }
+                                    else
+                                    {
+                                        <p class="mb-0 fw-semibold">Please select a Site, Patch, and Line to view results.</p>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <style>
+        .icon-circle { background-color: #198754 !important; }
+        .btn-success { background-color: #198754 !important; border-color: #198754 !important; }
+        .btn-success:hover { background-color: #157347 !important; }
+        .text-success { color: #198754 !important; }
+        .bg-success-subtle { background-color: rgba(25, 135, 84, 0.1) !important; }
+        .form-select {
+            background-color: transparent !important;
+            box-shadow: none !important;
+            transition: border-color 0.3s ease;
+        }
+        .form-select:focus {
+            border-color: #198754 !important;
+            border-bottom-width: 2px !important;
+        }
+    </style>
+
+    <script>
+        const selectedSiteId = '@selectedSiteId';
+        const selectedPatchId = '@selectedPatchId';
+        const selectedLineId = '@selectedLineId';
+
+        function loadPatches() {
+            const siteId = document.getElementById('siteFilter').value;
+            const patchDropdown = document.getElementById('patchFilter');
+            const lineDropdown = document.getElementById('lineFilter');
+            
+            patchDropdown.innerHTML = '<option value="">-- Loading... --</option>';
+            lineDropdown.innerHTML = '<option value="">-- Select Patch First --</option>';
+            
+            if (!siteId) {
+                patchDropdown.innerHTML = '<option value="">-- Select Site First --</option>';
+                return;
+            }
+
+            fetch(`/Gape/GetPatchesBySite?siteId=${siteId}`)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.isSuccess) {
+                        patchDropdown.innerHTML = '<option value="">-- Select Patch --</option>';
+                        result.data.forEach(patch => {
+                            const option = document.createElement('option');
+                            option.value = patch.patchID;
+                            option.textContent = patch.patchCode;
+                            if (patch.patchID == selectedPatchId) option.selected = true;
+                            patchDropdown.appendChild(option);
+                        });
+                        if (selectedPatchId) loadLines();
+                    } else {
+                        patchDropdown.innerHTML = '<option value="">-- No Patches Found --</option>';
+                    }
+                })
+                .catch(error => {
+                    patchDropdown.innerHTML = '<option value="">-- Error --</option>';
+                    console.error('Error:', error);
+                });
+        }
+
+        function loadLines() {
+            const patchId = document.getElementById('patchFilter').value;
+            const lineDropdown = document.getElementById('lineFilter');
+            
+            lineDropdown.innerHTML = '<option value="">-- Loading... --</option>';
+            
+            if (!patchId) {
+                lineDropdown.innerHTML = '<option value="">-- Select Patch First --</option>';
+                return;
+            }
+
+            fetch(`/Gape/GetLinesByPatch?patchId=${patchId}`)
+                .then(response => response.json())
+                .then(result => {
+                    if (result.isSuccess) {
+                        lineDropdown.innerHTML = '<option value="">-- Select Line --</option>';
+                        result.data.forEach(line => {
+                            const option = document.createElement('option');
+                            option.value = line.lineId;
+                            option.textContent = line.lineCode;
+                            if (line.lineId == selectedLineId) option.selected = true;
+                            lineDropdown.appendChild(option);
+                        });
+                    } else {
+                        lineDropdown.innerHTML = '<option value="">-- No Lines Found --</option>';
+                    }
+                })
+                .catch(error => {
+                    lineDropdown.innerHTML = '<option value="">-- Error --</option>';
+                    console.error('Error:', error);
+                });
+        }
+
+        function applyFilter() {
+            const siteId = document.getElementById('siteFilter').value;
+            const patchId = document.getElementById('patchFilter').value;
+            const lineId = document.getElementById('lineFilter').value;
+            
+            if (!siteId || !patchId || !lineId) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Incomplete Filter',
+                    text: 'Please select Site, Patch, and Line to view results.',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000
+                });
+                return;
+            }
+
+            window.location.href = `/Gape/Index?siteId=${siteId}&patchId=${patchId}&lineId=${lineId}`;
+        }
+
+        // Initialize patches if site is already selected
+        document.addEventListener('DOMContentLoaded', function() {
+            if (document.getElementById('siteFilter').value) {
+                loadPatches();
+            }
+
+            // Handle delete confirmation
+            $('.delete-btn').on('click', function(e) {
+                e.preventDefault();
+                const form = $(this).closest('form');
+                
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "This gape record will be marked as inactive.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#198754',
+                    cancelButtonColor: '#adb5bd',
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'No, cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}
