@@ -11,7 +11,7 @@
             <h3 class="fw-bold text-dark mb-1">Tree Varieties</h3>
             <p class="text-muted small">Manage and view all registered plant varieties</p>
         </div>
-        <a asp-action="Add" class="btn btn-success rounded-3 px-4 shadow-sm">
+        <a asp-action="Add" class="btn btn-teal rounded-3 px-4 shadow-sm">
             <i class="bi bi-plus-lg me-2"></i>Add New Variety
         </a>
     </div>
@@ -29,12 +29,12 @@
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light">
+                    <thead class="thead-sidebar">
                         <tr>
-                            <th class="ps-4 py-3 text-muted fw-semibold small text-uppercase" style="width: 70px;">S.No</th>
-                            <th class="py-3 text-muted fw-semibold small text-uppercase">Variety Name</th>
-                            <th class="py-3 text-muted fw-semibold small text-uppercase text-center" style="width: 120px;">Status</th>
-                            <th class="pe-4 py-3 text-muted fw-semibold small text-uppercase text-end" style="width: 110px;">Actions</th>
+                            <th class="ps-4" style="width: 70px;">S.No</th>
+                            <th>Variety Name</th>
+                            <th class="text-center" style="width: 120px;">Status</th>
+                            <th class="pe-4 text-end" style="width: 140px;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -49,7 +49,7 @@
                                     <td class="py-3 text-center">
                                         @if (variety.IsActive == 1)
                                         {
-                                            <span class="badge bg-success-active text-white px-2 px-md-3 py-1 py-md-2 rounded-pill small-badge">
+                                            <span class="badge bg-teal-active text-white px-2 px-md-3 py-1 py-md-2 rounded-pill small-badge">
                                                 <i class="bi bi-check-circle-fill me-1"></i> Active
                                             </span>
                                         }
@@ -62,7 +62,7 @@
                                     </td>
                                     <td class="pe-4 py-3 text-end">
                                         <div class="d-flex justify-content-end gap-1 gap-md-2">
-                                            <a asp-action="Edit" asp-route-id="@variety.TreeVarietyId" class="btn btn-sm btn-action btn-outline-success" title="Edit">
+                                            <a asp-action="Edit" asp-route-id="@variety.TreeVarietyId" class="btn btn-sm btn-action btn-outline-teal" title="Edit">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
                                             <form asp-action="Delete" asp-route-id="@variety.TreeVarietyId" method="post" class="d-inline delete-form">
@@ -82,7 +82,7 @@
                                 <td colspan="4" class="py-5 text-center text-muted">
                                     <i class="bi bi-inbox fs-1 d-block mb-3 opacity-25"></i>
                                     No varieties found. 
-                                    <a asp-action="Add" class="text-success text-decoration-none fw-bold">Add your first variety</a>
+                                    <a asp-action="Add" class="text-teal text-decoration-none fw-bold">Add your first variety</a>
                                 </td>
                             </tr>
                         }
@@ -94,26 +94,16 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         $(document).ready(function () {
             $('.delete-btn').on('click', function (e) {
                 e.preventDefault();
-                const form = $(this).closest('.delete-form');
-                
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: "This will set the variety as inactive!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#198754',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, delete it!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
+                const form = $(this).closest('.delete-form')[0];
+                confirmAndSubmit(
+                    form,
+                    'Delete Variety?',
+                    'Are you sure you want to delete this variety? This will mark it as inactive.'
+                );
             });
         });
     </script>
@@ -121,10 +111,6 @@
 
 <style>
     .table thead th {
-        font-size: 0.7rem;
-        letter-spacing: 0.05em;
-        border-bottom: 1px solid rgba(0,0,0,0.05);
-        background-color: #f8f9fa;
         white-space: nowrap;
     }
     .table tbody td {
@@ -132,7 +118,7 @@
         vertical-align: middle;
     }
     .table-hover tbody tr:hover {
-        background-color: rgba(25, 135, 84, 0.02);
+        background-color: rgba(32, 201, 151, 0.02);
     }
     
     .badge {
@@ -143,9 +129,9 @@
         justify-content: center;
     }
     
-    .bg-success-active {
-        background-color: #198754;
-        box-shadow: 0 2px 4px rgba(25, 135, 84, 0.2);
+    .bg-teal-active {
+        background-color: teal;
+        box-shadow: 0 2px 4px rgba(32, 201, 151, 0.2);
     }
     
     .bg-danger-inactive {

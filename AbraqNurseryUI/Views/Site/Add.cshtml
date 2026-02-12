@@ -32,7 +32,7 @@
                         <label asp-for="SiteName" class="form-label fw-bold text-teal small mb-1"></label>
                         <div class="input-group transparent-input">
                             <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-geo text-muted"></i></span>
-                            <input asp-for="SiteName" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="e.g. Orchid Site A" />
+                            <input asp-for="SiteName" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="e.g. Orchid Site A" autofocus />
                         </div>
                         <span asp-validation-for="SiteName" class="text-danger small"></span>
                     </div>
@@ -55,7 +55,7 @@
                             <input asp-for="TotalLandArea" id="landAreaInput" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="Enter area in Marlas" oninput="calculateKanal()" />
                         </div>
                         <div id="kanalPreview" class="mt-1 small text-teal fw-bold" style="display: none;">
-                            <i class="bi bi-info-circle me-1"></i>Equivalent to: <span id="kanalValue">0.00</span> Kanal
+                            <i class="bi bi-info-circle me-1"></i>Equivalent to: <span id="kanalValue">0.00</span>
                         </div>
                         <span asp-validation-for="TotalLandArea" class="text-danger small"></span>
                     </div>
@@ -88,10 +88,10 @@
                 <!-- Form Actions -->
                 <div class="mt-5 d-flex gap-3">
                     <button type="submit" class="btn btn-teal px-5 py-2 fw-semibold shadow-sm" style="border-radius: 8px;">
-                        <i class="bi bi-check2-circle me-2"></i>Save Site Information
+                        <i class="bi bi-check2-circle me-2"></i>Save Site
                     </button>
-                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-link link-secondary text-decoration-none px-0">
-                        Cancel and return
+                    <a asp-action="Index" class="btn btn-outline-danger px-4 py-2 fw-bold" style="border-radius: 8px;">
+                        Cancel
                     </a>
                 </div>
             </form>
@@ -115,17 +115,8 @@
         .transparent-input {
             margin-bottom: 0.5rem;
         }
-        .text-teal {
-            color: teal !important;
-        }
-        .btn-teal {
-            background-color: teal !important;
-            border-color: teal !important;
-            color: white !important;
-        }
-        .btn-teal:hover {
-            background-color: #006666 !important;
-            transform: translateY(-1px);
+        .input-group-text {
+            border-radius: 0;
         }
     </style>
 
@@ -136,10 +127,10 @@
             var kanalValue = document.getElementById('kanalValue');
             
             var marlas = parseFloat(areaInput.value);
+            var kanalString = convertMarlasToKanalString(marlas);
             
-            if (!isNaN(marlas) && marlas > 0) {
-                var kanals = marlas / 20;
-                kanalValue.innerText = kanals.toFixed(2);
+            if (kanalString) {
+                kanalValue.innerText = kanalString;
                 kanalPreview.style.display = 'block';
             } else {
                 kanalPreview.style.display = 'none';
@@ -147,8 +138,35 @@
         }
         
         // Initial check if editing or redirected with value
-        document.addEventListener('DOMContentLoaded', function() {
+        $(document).ready(function() {
             calculateKanal();
+            
+            // Explicit focus on first column
+                  setTimeout(function () {
+            $('form').find('input, select, textarea')
+                .filter(':visible:first')
+                .focus();
+        }, 100);
+
+
+            // Enter to Tab logic
+            $('form').on('keydown', 'input, select, textarea', function(e) {
+                if (e.key === 'Enter') {
+                    const $this = $(this);
+                    if ($this.is('textarea') && !e.ctrlKey) {
+                        // Allow new lines in Remarks textarea unless Ctrl is pressed
+                        return;
+                    }
+                    
+                    e.preventDefault(); // Stop form from saving on Enter
+                    
+                    const $fields = $('input:not([type="hidden"]), select, textarea, button[type="submit"]');
+                    const index = $fields.index(this);
+                    if (index > -1 && index < $fields.length - 1) {
+                        $fields.eq(index + 1).focus();
+                    }
+                }
+            });
         });
     </script>
 }

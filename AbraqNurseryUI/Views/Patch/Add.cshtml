@@ -62,7 +62,7 @@
                             <input asp-for="Area" id="areaInput" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="Enter area in Marlas" oninput="calculateKanal()" />
                         </div>
                         <div id="kanalPreview" class="mt-1 small text-teal fw-bold" style="display: none;">
-                            <i class="bi bi-info-circle me-1"></i>Equivalent to: <span id="kanalValue">0.00</span> Kanal
+                            <i class="bi bi-info-circle me-1"></i>Equivalent to: <span id="kanalValue">0.00</span>
                         </div>
                         <span asp-validation-for="Area" class="text-danger small"></span>
                     </div>
@@ -79,15 +79,15 @@
                         <span asp-validation-for="Remaks" class="text-danger small"></span>
                     </div>
 
-                    <!-- Submit Button -->
-                    <div class="col-12 mt-4">
-                        <button type="submit" class="btn btn-teal px-4 py-2">
-                            <i class="bi bi-check-circle me-2"></i>Add Patch
-                        </button>
-                        <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2 ms-2">
-                            <i class="bi bi-x-circle me-2"></i>Cancel
-                        </a>
-                    </div>
+                <!-- Form Actions -->
+                <div class="mt-5 d-flex gap-3">
+                    <button type="submit" class="btn btn-teal px-5 py-2 fw-semibold shadow-sm" style="border-radius: 8px;">
+                        <i class="bi bi-check2-circle me-2"></i>Save Patch
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-danger px-4 py-2 fw-bold" style="border-radius: 8px;">
+                        Cancel
+                    </a>
+                </div>
                 </div>
             </form>
         </div>
@@ -104,44 +104,54 @@
             var kanalValue = document.getElementById('kanalValue');
             
             var marlas = parseFloat(areaInput.value);
+            var kanalString = convertMarlasToKanalString(marlas);
             
-            if (!isNaN(marlas) && marlas > 0) {
-                var kanals = marlas / 20;
-                kanalValue.innerText = kanals.toFixed(2);
+            if (kanalString) {
+                kanalValue.innerText = kanalString;
                 kanalPreview.style.display = 'block';
             } else {
                 kanalPreview.style.display = 'none';
             }
         }
         
-        // Initial check if editing or redirected with value
-        document.addEventListener('DOMContentLoaded', function() {
+        $(document).ready(function() {
             calculateKanal();
+            
+            // Aggressive focus attempt for dropdown
+            var focusAttempts = 0;
+            var focusInterval = setInterval(function() {
+                var firstField = document.getElementById('SiteIDFK');
+                if (firstField) {
+                    firstField.focus();
+                    if (document.activeElement === firstField || focusAttempts > 20) {
+                        clearInterval(focusInterval);
+                    }
+                }
+                focusAttempts++;
+            }, 100);
+
+            // Enter to Tab logic
+            $('form').on('keydown', 'input, select, textarea', function(e) {
+                if (e.key === 'Enter') {
+                    const $this = $(this);
+                    if ($this.is('textarea') && !e.ctrlKey) {
+                        return; // Ignore Enter in textarea unless Ctrl is pressed
+                    }
+                    
+                    e.preventDefault(); // Stop form from saving on Enter
+                    
+                    const $fields = $('input:not([type="hidden"]), select, textarea, button[type="submit"]');
+                    const index = $fields.index(this);
+                    if (index > -1 && index < $fields.length - 1) {
+                        $fields.eq(index + 1).focus();
+                    }
+                }
+            });
         });
     </script>
 }
 
 <style>
-    .bg-teal {
-        background-color: #20c997 !important;
-    }
-
-    .text-teal {
-        color: #20c997 !important;
-    }
-
-    .btn-teal {
-        background-color: #20c997;
-        border-color: #20c997;
-        color: white;
-    }
-
-    .btn-teal:hover {
-        background-color: #1aa179;
-        border-color: #1aa179;
-        color: white;
-    }
-
     .transparent-input .form-control,
     .transparent-input .form-select {
         background-color: transparent;
@@ -149,9 +159,10 @@
 
     .transparent-input .form-control:focus,
     .transparent-input .form-select:focus {
-        background-color: transparent;
-        box-shadow: none;
-        border-bottom-color: #20c997;
+        background-color: transparent !important;
+        box-shadow: 0 4px 12px rgba(32, 201, 151, 0.1) !important;
+        border-bottom: 2px solid #20c997 !important;
+        outline: none !important;
     }
 
     /* Make dropdown options smaller */

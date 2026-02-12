@@ -217,6 +217,50 @@ body.with-shell {
     color: teal !important;
 }
 
+.text-sidebar-teal {
+    color: #074949 !important;
+}
+
 .bg-teal {
     background-color: teal !important;
+}
+
+.btn-teal {
+    background-color: teal !important;
+    border-color: teal !important;
+    color: white !important;
+    transition: all 0.3s ease;
+}
+
+.btn-teal:hover {
+    background-color: #074949 !important;
+    border-color: #074949 !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(0, 128, 128, 0.3);
+}
+
+.btn-outline-teal {
+    color: teal !important;
+    border-color: teal !important;
+}
+
+.btn-outline-teal:hover {
+    background-color: teal !important;
+    color: white !important;
+}
+
+
+.thead-sidebar {
+    background: linear-gradient(135deg, teal 0%, #074949 100%) !important;
+}
+
+.thead-sidebar th {
+    color: white !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    font-size: 0.8rem !important;
+    letter-spacing: 0.05em !important;
+    border-bottom: none !important;
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
 }

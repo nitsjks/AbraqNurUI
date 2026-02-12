@@ -19,7 +19,7 @@ function confirmAction(title, text, confirmButtonText = "Yes, delete it!", icon 
         cancelButtonColor: '#6c757d',
         confirmButtonText: confirmButtonText,
         cancelButtonText: 'Cancel',
-        reverseButtons: true,
+        reverseButtons: false,
         focusCancel: true
     }).then((result) => {
         return result.isConfirmed;
@@ -37,4 +37,30 @@ async function confirmAndSubmit(form, title, text) {
     if (confirmed) {
         form.submit();
     }
+}
+/**
+ * Convert Marlas to a formatted Kanal and Marla string
+ * @param {number} marlas - The area in Marlas
+ * @returns {string} - Formatted string (e.g., "1 Kanal 2 Marlas")
+ */
+function convertMarlasToKanalString(marlas) {
+    if (isNaN(marlas) || marlas <= 0) return "";
+
+    const MARLAS_PER_KANAL = 20;
+    const kanals = Math.floor(marlas / MARLAS_PER_KANAL);
+    const remainingMarlas = marlas % MARLAS_PER_KANAL;
+
+    let result = "";
+    if (kanals > 0) {
+        result += `${kanals} Kanal`;
+    }
+
+    if (remainingMarlas > 0) {
+        if (result) result += " ";
+        // Format to remove trailing zeros if any (e.g. 15.00 -> 15)
+        const formattedMarlas = parseFloat(remainingMarlas.toFixed(2));
+        result += `${formattedMarlas} Marla${formattedMarlas > 1 ? 's' : ''}`;
+    }
+
+    return result;
 }

@@ -71,7 +71,7 @@ namespace AbraqNurseryUI.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Add(CancellationToken ct)
+        public async Task<IActionResult> Add(int? siteId, CancellationToken ct)
         {
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
@@ -99,7 +99,7 @@ namespace AbraqNurseryUI.Controllers
                 ViewBag.Error = "A connection error occurred while loading sites.";
             }
 
-            return View(new PatchRequest());
+            return View(new PatchRequest { SiteIDFK = siteId ?? 0 });
         }
 
         [HttpPost]
@@ -126,9 +126,7 @@ namespace AbraqNurseryUI.Controllers
                 if (response?.IsSuccess == true)
                 {
                     TempData["SuccessMessage"] = response.Message ?? "Patch added successfully!";
-                    ModelState.Clear();
-                    await LoadSitesForDropdown(ct);
-                    return View(new PatchRequest());
+                    return RedirectToAction(nameof(Add), new { siteId = request.SiteIDFK });
                 }
 
                 ModelState.AddModelError("", response?.Message ?? "Failed to add patch. Please try again.");
@@ -203,7 +201,7 @@ namespace AbraqNurseryUI.Controllers
                 if (response?.IsSuccess == true)
                 {
                     TempData["SuccessMessage"] = response.Message ?? "Patch updated successfully!";
-                    return RedirectToAction(nameof(Index));
+                    return RedirectToAction(nameof(Index), new { siteId = request.SiteIDFK });
                 }
 
                 ModelState.AddModelError("", response?.Message ?? "Failed to update patch. Please try again.");
@@ -251,6 +249,7 @@ namespace AbraqNurseryUI.Controllers
                     if (response?.IsSuccess == true)
                     {
                         TempData["SuccessMessage"] = "Patch deleted successfully!";
+                        ViewBag.DeletedSiteId = patch.SiteIDFK;
                     }
                     else
                     {
@@ -267,7 +266,7 @@ namespace AbraqNurseryUI.Controllers
                 TempData["ErrorMessage"] = "A connection error occurred while deleting the patch.";
             }
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { siteId = ViewBag.DeletedSiteId });
         }
 
         private async Task LoadSitesForDropdown(CancellationToken ct)

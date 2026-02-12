@@ -88,7 +88,7 @@ namespace AbraqNurseryUI.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Add(CancellationToken ct)
+        public async Task<IActionResult> Add(int? siteId, int? patchId, int? lineId, CancellationToken ct)
         {
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
@@ -98,14 +98,14 @@ namespace AbraqNurseryUI.Controllers
 
             try
             {
-                await PopulateDropdowns(0, 0, session.Token, ct);
+                await PopulateDropdowns(siteId ?? 0, patchId ?? 0, session.Token, ct);
             }
             catch (Exception)
             {
                 ViewBag.Error = "Failed to load initial data. Please try again.";
             }
 
-            return View(new GapeRequest());
+            return View(new GapeRequest { LineIdFK = lineId ?? 0 });
         }
 
         [HttpPost]
@@ -131,7 +131,7 @@ namespace AbraqNurseryUI.Controllers
                 if (response?.IsSuccess == true)
                 {
                     TempData["SuccessMessage"] = response.Message ?? "Gape entry added successfully!";
-                    return RedirectToAction(nameof(Add));
+                    return RedirectToAction(nameof(Add), new { siteId = siteId, patchId = patchId, lineId = request.LineIdFK });
                 }
 
                 ModelState.AddModelError("", response?.Message ?? "Failed to add gape entry. Please try again.");
@@ -225,7 +225,7 @@ namespace AbraqNurseryUI.Controllers
                 if (response?.IsSuccess == true)
                 {
                     TempData["SuccessMessage"] = response.Message ?? "Gape entry updated successfully!";
-                    return RedirectToAction(nameof(Index));
+                    return RedirectToAction(nameof(Index), new { siteId = siteId, patchId = patchId, lineId = request.LineIdFK });
                 }
 
                 ModelState.AddModelError("", response?.Message ?? "Failed to update gape entry. Please try again.");
@@ -274,7 +274,26 @@ namespace AbraqNurseryUI.Controllers
                     if (updateResponse?.IsSuccess == true)
                     {
                         TempData["SuccessMessage"] = "Gape entry deleted successfully!";
-                        return RedirectToAction(nameof(Index));
+                        
+                        // Trace back Site/Patch IDs for sticky filters
+                        var lineResponse = await _lineService.GetLineByIdAsync(gape.LineIdFK, session.Token, ct);
+                        if (lineResponse?.IsSuccess == true && lineResponse.ResponseData != null)
+                        {
+                            int patchId = lineResponse.ResponseData.PatchIdFK;
+                            var patchResponse = await _patchService.GetPatchByIdAsync(patchId, session.Token, ct);
+                            if (patchResponse?.IsSuccess == true && patchResponse.ResponseData != null)
+                            {
+                                ViewBag.DeletedSiteId = patchResponse.ResponseData.SiteIDFK;
+                                ViewBag.DeletedPatchId = patchId;
+                                ViewBag.DeletedLineId = gape.LineIdFK;
+                            }
+                        }
+
+                        return RedirectToAction(nameof(Index), new { 
+                            siteId = ViewBag.DeletedSiteId, 
+                            patchId = ViewBag.DeletedPatchId, 
+                            lineId = ViewBag.DeletedLineId 
+                        });
                     }
 
                     TempData["ErrorMessage"] = updateResponse?.Message ?? "Failed to delete gape entry.";
@@ -289,7 +308,11 @@ namespace AbraqNurseryUI.Controllers
                 TempData["ErrorMessage"] = "A connection error occurred. Please try again.";
             }
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { 
+                siteId = ViewBag.DeletedSiteId, 
+                patchId = ViewBag.DeletedPatchId, 
+                lineId = ViewBag.DeletedLineId 
+            });
         }
 
         [HttpGet]

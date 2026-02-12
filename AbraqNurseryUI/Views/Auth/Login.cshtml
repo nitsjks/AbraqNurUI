@@ -34,14 +34,14 @@
 
         body {
             font-family: 'Outfit', sans-serif;
-            background-color: var(--bg-leaf);
+            background-color: #348760;
             height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            background-image: radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.1) 0%, transparent 20%),
-                              radial-gradient(circle at 90% 80%, rgba(217, 249, 157, 0.4) 0%, transparent 20%);
+            background-image: radial-gradient(circle at 10% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 20%),
+                              radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 20%);
         }
 
         /* Animated Background Leaves */
@@ -90,7 +90,7 @@
 
         /* LEFT SIDE - VISUAL */
         .visual-side {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            background: linear-gradient(135deg, #348760 0%, #2a6d4d 100%);
             position: relative;
             padding: 3rem;
             display: flex;
@@ -126,7 +126,9 @@
         }
 
         .brand-pill {
-            display: inline-block;
+            display: block;
+            width: fit-content;
+            margin: 0 auto 1.5rem;
             background: rgba(255,255,255,0.2);
             padding: 6px 14px;
             border-radius: 30px;
@@ -134,7 +136,6 @@
             font-weight: 600;
             letter-spacing: 1px;
             text-transform: uppercase;
-            margin-bottom: 1.5rem;
             backdrop-filter: blur(4px);
             border: 1px solid rgba(255,255,255,0.3);
         }
@@ -337,14 +338,51 @@
 
         /* Mobile Responsive */
         @@media (max-width: 900px) {
+            body {
+                overflow-y: auto; /* Allow scrolling on small screens if needed */
+                padding: 2rem 0;
+            }
             .main-card {
                 grid-template-columns: 1fr;
                 width: 450px;
                 min-height: auto;
+                border-radius: 16px;
+                margin: 0 auto;
             }
           
+            .visual-side {
+                padding: 1.5rem 2rem;
+                min-height: 200px; /* Reduced fixed height for mobile visual section */
+                justify-content: center;
+            }
+
+            .logo-img img {
+                height: 80px !important; /* Smaller logo on mobile */
+                margin-bottom: 0.5rem;
+            }
+
+            .brand-pill {
+                margin-bottom: 0.5rem;
+                font-size: 0.8rem;
+                padding: 4px 10px;
+            }
+
+            .visual-content h1 {
+                display: none !important; /* Hide "Planting Your Future" on mobile */
+            }
+
+            .visual-content p {
+                font-size: 0.9rem;
+                display: none; /* Hide description on mobile to save space */
+            }
+
             .login-side {
-                padding: 2.5rem;
+                padding: 2rem;
+            }
+
+            .login-header {
+                margin-bottom: 1.5rem;
+                text-align: center;
             }
         }
         .logo-img{
@@ -371,10 +409,9 @@
                 <div class="logo-img">
                     <img src="~/Images/ABRAQNurserieslogo.png" alt="Logo" style="height: 180px; width: auto; vertical-align: middle; margin-right: 10px; border-radius: 6px; object-fit: contain; background: white; padding: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                 </div>
-                <span class="brand-pill">
-                  
+                <div class="brand-pill">
                     Abraq Nursery
-                </span>
+                </div>
                 <h1>Planting<br>Your Future.</h1>
                 <p>Manage your inventory, sales, and growth in one beautiful ecosystem.</p>
             </div>

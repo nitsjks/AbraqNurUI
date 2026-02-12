@@ -15,7 +15,7 @@
             <h3 class="fw-bold text-dark mb-1">View Gapes</h3>
             <p class="text-muted small">Manage and filter nursery gape entries</p>
         </div>
-        <a asp-action="Add" class="btn btn-success rounded-3 px-4 shadow-sm">
+        <a asp-action="Add" class="btn btn-teal rounded-3 px-4 shadow-sm">
             <i class="bi bi-plus-circle me-2"></i>Add Gape
         </a>
     </div>
@@ -24,8 +24,8 @@
     <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
         <div class="card-body p-4 bg-white">
             <div class="row g-3 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label fw-bold text-success small mb-1">Site</label>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-sidebar-teal small mb-1">Site</label>
                     <select id="siteFilter" class="form-select border-0 border-bottom rounded-0 ps-0" onchange="loadPatches()">
                         <option value="">-- Select Site --</option>
                         @foreach (var site in sites)
@@ -34,22 +34,17 @@
                         }
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label fw-bold text-success small mb-1">Patch</label>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-sidebar-teal small mb-1">Patch</label>
                     <select id="patchFilter" class="form-select border-0 border-bottom rounded-0 ps-0" onchange="loadLines()">
                         <option value="">-- Select Site First --</option>
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label fw-bold text-success small mb-1">Line</label>
-                    <select id="lineFilter" class="form-select border-0 border-bottom rounded-0 ps-0">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-sidebar-teal small mb-1">Line</label>
+                    <select id="lineFilter" class="form-select border-0 border-bottom rounded-0 ps-0" onchange="applyFilter()">
                         <option value="">-- Select Patch First --</option>
                     </select>
-                </div>
-                <div class="col-md-3">
-                    <button type="button" class="btn btn-success w-100 rounded-3 py-2 fw-semibold" onclick="applyFilter()">
-                        <i class="bi bi-funnel me-2"></i>Apply Filter
-                    </button>
                 </div>
             </div>
         </div>
@@ -59,14 +54,14 @@
     <div class="bg-white rounded-4 shadow-sm border-0 overflow-hidden">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="bg-light">
+                <thead class="thead-sidebar">
                     <tr>
-                        <th class="ps-4 py-3 text-success fw-bold small text-uppercase">Gap Code</th>
-                        <th class="py-3 text-success fw-bold small text-uppercase">Line</th>
-                        <th class="py-3 text-success fw-bold small text-uppercase">No. of Trees</th>
-                        <th class="py-3 text-success fw-bold small text-uppercase">Variety</th>
-                        <th class="py-3 text-success fw-bold small text-uppercase text-center">Status</th>
-                        <th class="pe-4 py-3 text-success fw-bold small text-uppercase text-end">Actions</th>
+                        <th class="ps-4">Gap Code</th>
+                        <th>Line</th>
+                        <th>No. of Trees</th>
+                        <th>Variety</th>
+                        <th class="text-center">Status</th>
+                        <th class="pe-4 text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -84,7 +79,7 @@
                                 <td class="py-3 text-center">
                                     @if (gape.IsActive == 1)
                                     {
-                                        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill small">Active</span>
+                                        <span class="badge bg-teal-subtle text-teal px-3 py-2 rounded-pill small">Active</span>
                                     }
                                     else
                                     {
@@ -93,12 +88,12 @@
                                 </td>
                                 <td class="pe-4 py-3 text-end">
                                     <div class="d-flex justify-content-end gap-2">
-                                        <a asp-action="Edit" asp-route-id="@gape.GapId" class="btn btn-sm btn-outline-success" title="Edit">
+                                        <a asp-action="Edit" asp-route-id="@gape.GapId" class="btn btn-sm btn-outline-teal" title="Edit">
                                             <i class="bi bi-pencil"></i>
                                         </a>
                                         <form asp-action="Delete" asp-route-id="@gape.GapId" method="post" class="d-inline">
                                             @Html.AntiForgeryToken()
-                                            <button type="submit" class="btn btn-sm btn-outline-danger delete-btn" title="Delete">
+                                            <button type="button" class="btn btn-sm btn-outline-danger delete-btn" title="Delete">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -133,18 +128,18 @@
 
 @section Scripts {
     <style>
-        .icon-circle { background-color: #198754 !important; }
-        .btn-success { background-color: #198754 !important; border-color: #198754 !important; }
-        .btn-success:hover { background-color: #157347 !important; }
-        .text-success { color: #198754 !important; }
-        .bg-success-subtle { background-color: rgba(25, 135, 84, 0.1) !important; }
+        .icon-circle { background-color: teal !important; }
+        .text-teal { color: teal !important; }
+        .btn-teal { background-color: teal !important; border-color: teal !important; color: white !important; }
+        .btn-teal:hover { background-color: #074949 !important; border-color: #074949 !important; color: white !important; }
+        .bg-teal-subtle { background-color: rgba(0, 128, 128, 0.1) !important; }
         .form-select {
             background-color: transparent !important;
             box-shadow: none !important;
             transition: border-color 0.3s ease;
         }
         .form-select:focus {
-            border-color: #198754 !important;
+            border-color: #20c997 !important;
             border-bottom-width: 2px !important;
         }
     </style>
@@ -234,7 +229,7 @@
                     title: 'Incomplete Filter',
                     text: 'Please select Site, Patch, and Line to view results.',
                     toast: true,
-                    position: 'top-end',
+                    position: 'bottom-end',
                     showConfirmButton: false,
                     timer: 3000
                 });
@@ -253,22 +248,12 @@
             // Handle delete confirmation
             $('.delete-btn').on('click', function(e) {
                 e.preventDefault();
-                const form = $(this).closest('form');
-                
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: "This gape record will be marked as inactive.",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#198754',
-                    cancelButtonColor: '#adb5bd',
-                    confirmButtonText: 'Yes, delete it!',
-                    cancelButtonText: 'No, cancel'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-                });
+                const form = $(this).closest('form')[0];
+                confirmAndSubmit(
+                    form,
+                    'Delete Gape?',
+                    'Are you sure you want to delete this gape entry? This will mark it as inactive.'
+                );
             });
         });
     </script>

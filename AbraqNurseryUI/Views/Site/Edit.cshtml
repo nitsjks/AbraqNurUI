@@ -33,7 +33,7 @@
                         <label asp-for="SiteName" class="form-label fw-bold text-teal small mb-1"></label>
                         <div class="input-group transparent-input">
                             <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-geo text-muted"></i></span>
-                            <input asp-for="SiteName" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="e.g. Orchid Site A" />
+                            <input asp-for="SiteName" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="e.g. Orchid Site A" autofocus />
                         </div>
                         <span asp-validation-for="SiteName" class="text-danger small"></span>
                     </div>
@@ -87,10 +87,10 @@
                 <!-- Form Actions -->
                 <div class="mt-5 d-flex gap-3">
                     <button type="submit" class="btn btn-teal px-5 py-2 fw-semibold shadow-sm" style="border-radius: 8px;">
-                        <i class="bi bi-check2-circle me-2"></i>Update Site Information
+                        <i class="bi bi-check2-circle me-2"></i>Save Site
                     </button>
-                    <a asp-action="Index" class="btn btn-link link-secondary text-decoration-none px-0">
-                        Cancel and return
+                    <a asp-action="Index" class="btn btn-outline-danger px-4 py-2 fw-bold" style="border-radius: 8px;">
+                        Cancel
                     </a>
                 </div>
             </form>
@@ -114,17 +114,8 @@
         .transparent-input {
             margin-bottom: 0.5rem;
         }
-        .text-teal {
-            color: teal !important;
-        }
-        .btn-teal {
-            background-color: teal !important;
-            border-color: teal !important;
-            color: white !important;
-        }
-        .btn-teal:hover {
-            background-color: #006666 !important;
-            transform: translateY(-1px);
+        .input-group-text {
+            border-radius: 0;
         }
     </style>
 
@@ -136,19 +127,9 @@
 
             function updateKanal() {
                 const marlas = parseFloat($input.val());
-                if (!isNaN(marlas) && marlas > 0) {
-                    const kanals = Math.floor(marlas / MARLAS_PER_KANAL);
-                    const remainingMarlas = marlas % MARLAS_PER_KANAL;
-                    
-                    if (kanals > 0) {
-                        if (remainingMarlas > 0) {
-                            $display.text(`(${kanals} Kanal ${remainingMarlas} Marlas)`);
-                        } else {
-                            $display.text(`(${kanals} Kanal)`);
-                        }
-                    } else {
-                        $display.text('');
-                    }
+                const kanalString = convertMarlasToKanalString(marlas);
+                if (kanalString) {
+                    $display.text(`(${kanalString})`);
                 } else {
                     $display.text('');
                 }
@@ -156,6 +137,25 @@
 
             $input.on('input', updateKanal);
             updateKanal(); 
+
+            // Enter to Tab logic
+            $('form').on('keydown', 'input, select, textarea', function(e) {
+                if (e.key === 'Enter') {
+                    const $this = $(this);
+                    if ($this.is('textarea') && !e.ctrlKey) {
+                        // Allow new lines in Remarks textarea unless Ctrl is pressed
+                        return;
+                    }
+                    
+                    e.preventDefault(); // Stop form from saving on Enter
+                    
+                    const $fields = $('input:not([type="hidden"]), select, textarea, button[type="submit"]');
+                    const index = $fields.index(this);
+                    if (index > -1 && index < $fields.length - 1) {
+                        $fields.eq(index + 1).focus();
+                    }
+                }
+            });
         });
     </script>
 }

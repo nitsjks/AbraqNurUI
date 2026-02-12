@@ -76,7 +76,7 @@ namespace AbraqNurseryUI.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Add(CancellationToken ct)
+        public async Task<IActionResult> Add(int? siteId, int? patchId, CancellationToken ct)
         {
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
@@ -87,7 +87,9 @@ namespace AbraqNurseryUI.Controllers
             var sitesResponse = await _siteService.GetAllSitesAsync(session.Token, ct);
             ViewBag.Sites = sitesResponse?.ResponseData ?? new List<Models.Site.SiteMaster>();
 
-            return View(new LineRequest());
+            ViewBag.SelectedSiteId = siteId;
+
+            return View(new LineRequest { PatchIdFK = patchId ?? 0 });
         }
 
         [HttpPost]
@@ -114,7 +116,11 @@ namespace AbraqNurseryUI.Controllers
                 if (response?.IsSuccess == true)
                 {
                     TempData["SuccessMessage"] = response.Message ?? "Line added successfully!";
-                    return RedirectToAction(nameof(Add));
+                    // We need to find the siteId for this patch to redirect back correctly
+                    var patchResponse = await _patchService.GetPatchByIdAsync(request.PatchIdFK, session.Token, ct);
+                    int siteId = patchResponse?.ResponseData?.SiteIDFK ?? 0;
+                    
+                    return RedirectToAction(nameof(Add), new { siteId = siteId, patchId = request.PatchIdFK });
                 }
 
                 ModelState.AddModelError("", response?.Message ?? "Failed to add line. Please try again.");
@@ -223,7 +229,12 @@ namespace AbraqNurseryUI.Controllers
                 if (response?.IsSuccess == true)
                 {
                     TempData["SuccessMessage"] = response.Message ?? "Line updated successfully!";
-                    return RedirectToAction(nameof(Index));
+                    
+                    // Fetch siteId to preserve filters
+                    var patchResponse = await _patchService.GetPatchByIdAsync(request.PatchIdFK, session.Token, ct);
+                    int siteId = patchResponse?.ResponseData?.SiteIDFK ?? 0;
+                    
+                    return RedirectToAction(nameof(Index), new { siteId = siteId, patchId = request.PatchIdFK });
                 }
 
                 ModelState.AddModelError("", response?.Message ?? "Failed to update line. Please try again.");
@@ -289,6 +300,11 @@ namespace AbraqNurseryUI.Controllers
                     if (response?.IsSuccess == true)
                     {
                         TempData["SuccessMessage"] = "Line deleted successfully!";
+                        
+                        // Fetch siteId to preserve filters
+                        var patchResponse = await _patchService.GetPatchByIdAsync(line.PatchIdFK, session.Token, ct);
+                        ViewBag.DeletedSiteId = patchResponse?.ResponseData?.SiteIDFK ?? 0;
+                        ViewBag.DeletedPatchId = line.PatchIdFK;
                     }
                     else
                     {
@@ -305,7 +321,7 @@ namespace AbraqNurseryUI.Controllers
                 TempData["ErrorMessage"] = "A connection error occurred while deleting the line.";
             }
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(nameof(Index), new { siteId = ViewBag.DeletedSiteId, patchId = ViewBag.DeletedPatchId });
         }
     }
 }

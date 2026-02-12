@@ -28,13 +28,13 @@
     <div class="mb-4">
         <div class="row">
             <div class="col-md-5">
-                <div class="filter-card p-3 rounded-4 bg-white shadow-sm border-0 d-flex align-items-center gap-3">
-                    <div class="filter-icon-box bg-teal-subtle text-teal rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; min-width: 42px;">
-                        <i class="bi bi-funnel-fill"></i>
+                <div class="filter-card p-2 rounded-4 bg-white shadow-sm border-0 d-flex align-items-center gap-3" style="border: 1px solid rgba(0, 128, 128, 0.08) !important; background: linear-gradient(to right, #ffffff, #fdfdfd) !important;">
+                    <div class="filter-icon-box bg-teal text-white rounded-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 44px; height: 44px; min-width: 44px; background: linear-gradient(135deg, teal 0%, #074949 100%) !important;">
+                        <i class="bi bi-funnel-fill fs-5"></i>
                     </div>
-                    <div class="flex-grow-1">
-                        <label class="form-label fw-bold text-dark small mb-1 opacity-75">Filter by Site</label>
-                        <select id="siteFilter" class="form-select border-0 bg-light-subtle shadow-none rounded-2 text-dark fw-medium" style="cursor: pointer;" onchange="filterBySite()">
+                    <div class="flex-grow-1 pe-2">
+                        <label class="form-label fw-bold text-sidebar-teal small mb-0 opacity-75" style="font-size: 0.75rem;">Filter by Site</label>
+                        <select id="siteFilter" class="form-select border-0 bg-transparent shadow-none rounded-0 text-dark fw-bold p-0 mt-n1" style="cursor: pointer; font-size: 1rem; border-bottom: 2px solid transparent !important;" onchange="filterBySite()">
                             <option value="">-- All Sites --</option>
                             @foreach (var site in sites)
                             {
@@ -79,15 +79,15 @@
     <div class="bg-white rounded-4 shadow-sm border-0 overflow-hidden">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="bg-light">
+                <thead class="thead-sidebar">
                     <tr>
-                        <th class="ps-4 py-3 text-teal fw-bold small text-uppercase">Site Name</th>
-                        <th class="py-3 text-teal fw-bold small text-uppercase">Patch Code</th>
-                        <th class="py-3 text-teal fw-bold small text-uppercase text-center">Area (Marlas)</th>
-                        <th class="py-3 text-teal fw-bold small text-uppercase text-center">Kanal</th>
-                        <th class="py-3 text-teal fw-bold small text-uppercase">Remarks</th>
-                        <th class="py-3 text-teal fw-bold small text-uppercase text-center">Status</th>
-                        <th class="pe-4 py-3 text-teal fw-bold small text-uppercase text-end">Actions</th>
+                        <th class="ps-4">Site Name</th>
+                        <th>Patch Code</th>
+                        <th class="text-center">Area (Marlas)</th>
+                        <th class="text-center">Kanal</th>
+                        <th>Remarks</th>
+                        <th class="text-center">Status</th>
+                        <th class="pe-4 text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -110,10 +110,14 @@
                                 </td>
                                 <td class="py-3 text-center">
                                     @{
-                                        var totalMarlas = patch.Area ?? 0m;
-                                        var decimalKanals = totalMarlas / MARLAS_PER_KANAL;
+                                        var marlas = patch.Area ?? 0m;
+                                        var kanals = (int)(marlas / MARLAS_PER_KANAL);
+                                        var remainingMarlas = marlas % MARLAS_PER_KANAL;
+                                        var displayString = "";
+                                        if (kanals > 0) displayString += $"{kanals} Kanal";
+                                        if (remainingMarlas > 0) displayString += (displayString == "" ? "" : " ") + $"{remainingMarlas.ToString("G29")} Marla" + (remainingMarlas > 1 ? "s" : "");
                                     }
-                                    <span class="text-teal fw-bold">@decimalKanals.ToString("N2") Kanal</span>
+                                    <span class="text-teal fw-bold">@(string.IsNullOrEmpty(displayString) ? "-" : displayString)</span>
                                 </td>
                                 <td class="py-3">
                                     <span class="text-muted small">@(patch.Remaks ?? "-")</span>
@@ -134,8 +138,8 @@
                                 </td>
                                 <td class="pe-4 py-3 text-end">
                                     <div class="d-flex justify-content-end gap-2">
-                                        <a asp-action="Edit" asp-route-id="@patch.PatchID" class="btn btn-sm btn-outline-primary" title="Edit" style="border-radius: 6px;">
-                                            <i class="bi bi-pencil text-teal"></i>
+                                        <a asp-action="Edit" asp-route-id="@patch.PatchID" class="btn btn-sm btn-outline-teal" title="Edit" style="border-radius: 6px;">
+                                            <i class="bi bi-pencil"></i>
                                         </a>
                                         <form asp-action="Delete" asp-route-id="@patch.PatchID" method="post" class="delete-form m-0">
                                             @Html.AntiForgeryToken()
@@ -166,24 +170,9 @@
 </div>
 
 <style>
-    .bg-teal {
-        background-color: #20c997 !important;
-    }
-
-    .text-teal {
-        color: #20c997 !important;
-    }
-
-    .btn-teal {
-        background-color: #20c997;
-        border-color: #20c997;
-        color: white;
-    }
-
     .btn-teal:hover {
-        background-color: #1aa179;
-        border-color: #1aa179;
-        color: white;
+        background-color: #074949 !important;
+        border-color: #074949 !important;
     }
 
     .table-hover tbody tr:hover {
@@ -197,11 +186,33 @@
     }
 
     .filter-card {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(0, 128, 128, 0.05) !important;
+    }
+    
+    .filter-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0, 128, 128, 0.1) !important;
+        border-color: rgba(0, 128, 128, 0.15) !important;
     }
 
-    .filter-card:hover {
-        box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important;
+    .form-select:focus {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+    }
+
+    #siteFilter {
+        padding-right: 2rem !important;
+        background-position: right 0 center !important;
+    }
+
+    .filter-icon-box {
+        transition: all 0.3s ease;
+    }
+
+    .filter-card:hover .filter-icon-box {
+        transform: scale(1.05) rotate(-5deg);
     }
 
     .bg-teal-subtle {
@@ -232,6 +243,11 @@
     }
 
     $(document).ready(function() {
+        // Auto-hide alerts after 3 seconds
+        setTimeout(function() {
+            $('.alert-success, .alert-danger').fadeOut('slow');
+        }, 3000);
+
         $('.delete-btn').on('click', function(e) {
             e.preventDefault();
             const form = $(this).closest('form')[0];

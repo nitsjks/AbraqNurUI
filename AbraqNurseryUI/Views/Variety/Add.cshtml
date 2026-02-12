@@ -8,7 +8,7 @@
     <!-- Page Header -->
     <div class="mb-4">
         <div class="d-flex align-items-center gap-3">
-            <div class="icon-circle bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+            <div class="icon-circle bg-teal text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
                 <i class="bi bi-plus-lg fs-4"></i>
             </div>
             <div>
@@ -29,7 +29,7 @@
 
                         <div class="row g-4">
                             <div class="col-md-12">
-                                <label asp-for="TreeVarietyName" class="form-label fw-bold text-success small mb-1">Variety Name *</label>
+                                <label asp-for="TreeVarietyName" class="form-label fw-bold text-teal small mb-1">Variety Name *</label>
                                 <div class="input-group transparent-input">
                                     <span class="input-group-text border-0 bg-transparent ps-0"><i class="bi bi-flower2 text-muted"></i></span>
                                     <input asp-for="TreeVarietyName" class="form-control border-0 border-bottom rounded-0 ps-0" placeholder="e.g. Valencia Orange, Kinnow" required />
@@ -43,11 +43,11 @@
 
                         <!-- Form Actions -->
                         <div class="mt-5 d-flex align-items-center gap-3">
-                            <button type="submit" class="btn btn-success px-5 py-2 fw-semibold shadow-sm rounded-3">
+                            <button type="submit" class="btn btn-teal px-5 py-2 fw-semibold shadow-sm rounded-3">
                                 <i class="bi bi-check2-circle me-2"></i>Save Variety
                             </button>
-                            <a asp-action="Index" class="btn btn-link link-secondary text-decoration-none px-0">
-                                View all varieties
+                            <a asp-action="Index" class="btn btn-outline-danger px-4 py-2 fw-bold" style="border-radius: 8px;">
+                                Cancel
                             </a>
                         </div>
                     </form>
@@ -60,6 +60,41 @@
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
     
+    <script>
+        $(document).ready(function() {
+            // Aggressive focus attempt for variety name
+            var focusAttempts = 0;
+            var focusInterval = setInterval(function() {
+                var firstField = document.getElementById('TreeVarietyName');
+                if (firstField) {
+                    firstField.focus();
+                    if (document.activeElement === firstField || focusAttempts > 20) {
+                        clearInterval(focusInterval);
+                    }
+                }
+                focusAttempts++;
+            }, 100);
+
+            // Enter to Tab logic
+            $('form').on('keydown', 'input, select, textarea', function(e) {
+                if (e.key === 'Enter') {
+                    const $this = $(this);
+                    if ($this.is('textarea') && !e.ctrlKey) {
+                        return; // Ignore Enter in textarea unless Ctrl is pressed
+                    }
+                    
+                    e.preventDefault(); // Stop form from saving on Enter
+                    
+                    const $fields = $('input:not([type="hidden"]), select, textarea, button[type="submit"]');
+                    const index = $fields.index(this);
+                    if (index > -1 && index < $fields.length - 1) {
+                        $fields.eq(index + 1).focus();
+                    }
+                }
+            });
+        });
+    </script>
+    
     <style>
         .form-control, .form-select {
             background-color: transparent !important;
@@ -67,28 +102,31 @@
             box-shadow: none !important;
         }
         .form-control:focus, .form-select:focus {
-            border-color: #198754 !important;
+            border-color: #20c997 !important;
             border-bottom-width: 2px !important;
         }
         .transparent-input {
             margin-bottom: 0.5rem;
         }
         .icon-circle {
-            background-color: #198754 !important;
+            background-color: teal !important;
         }
-        .text-success {
-            color: #198754 !important;
+        .text-teal {
+            color: teal !important;
         }
-        .btn-success {
-            background-color: #198754 !important;
-            border-color: #198754 !important;
+        .btn-teal {
+            background-color: teal !important;
+            border-color: teal !important;
+            color: white !important;
         }
-        .btn-success:hover {
-            background-color: #157347 !important;
+        .btn-teal:hover {
+            background-color: #074949 !important;
+            border-color: #074949 !important;
             transform: translateY(-1px);
+            color: white !important;
         }
-        .bg-success-subtle {
-            background-color: #e8f5e9 !important;
+        .bg-teal-subtle {
+            background-color: rgba(0, 128, 128, 0.1) !important;
         }
     </style>
 }
