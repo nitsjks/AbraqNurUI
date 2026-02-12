@@ -60,6 +60,41 @@
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
     
+    <script>
+        $(document).ready(function() {
+            // Enable immediate validation
+            var $form = $('form');
+            var validator = $form.validate();
+            
+            if (validator) {
+                $form.find('input, select, textarea').on('blur keyup', function() {
+                    $(this).valid();
+                });
+            }
+
+            // Enter to Tab logic
+            $('form').on('keydown', 'input, select, textarea', function(e) {
+                if (e.key === 'Enter') {
+                    const $this = $(this);
+                    if ($this.is('textarea') && !e.ctrlKey) {
+                        return; // Ignore Enter in textarea unless Ctrl is pressed
+                    }
+                    
+                    e.preventDefault(); // Stop form from saving on Enter
+                    
+                    const $fields = $('input:not([type="hidden"]), select, textarea, button[type="submit"]');
+                    const index = $fields.index(this);
+                    
+                    // Trigger validation on the current field before moving to next
+                    $(this).valid();
+
+                    if (index > -1 && index < $fields.length - 1) {
+                        $fields.eq(index + 1).focus();
+                    }
+                }
+            });
+        });
+    </script>
     <style>
         .form-control, .form-select {
             background-color: transparent !important;

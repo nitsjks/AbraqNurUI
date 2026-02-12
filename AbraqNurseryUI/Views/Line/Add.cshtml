@@ -153,6 +153,16 @@
         }
 
         $(document).ready(function() {
+            // Enable immediate validation
+            var $form = $('form');
+            var validator = $form.validate();
+            
+            if (validator) {
+                $form.find('input, select, textarea').on('blur keyup', function() {
+                    $(this).valid();
+                });
+            }
+
             // Explicit Autofocus
             setTimeout(function() {
                 $('#siteDropdown').focus();
@@ -170,6 +180,10 @@
                     
                     const $fields = $('input:not([type="hidden"]), select, textarea, button[type="submit"]');
                     const index = $fields.index(this);
+                    
+                    // Trigger validation on the current field before moving to next
+                    $(this).valid();
+
                     if (index > -1 && index < $fields.length - 1) {
                         $fields.eq(index + 1).focus();
                     }

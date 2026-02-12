@@ -15,54 +15,71 @@ namespace AbraqNurseryUI.Controllers
     [SessionCheck]
     public class GapeController : Controller
     {
+        #region Fields
+
         private readonly IGapeService _gapeService;
         private readonly ISiteService _siteService;
         private readonly IPatchService _patchService;
         private readonly ILineService _lineService;
         private readonly IVarietyService _varietyService;
+        private readonly ILogger<GapeController> _logger;
+
+        #endregion
+
+        #region Constructor
 
         public GapeController(
             IGapeService gapeService,
             ISiteService siteService,
             IPatchService patchService,
             ILineService lineService,
-            IVarietyService varietyService)
+            IVarietyService varietyService,
+            ILogger<GapeController> logger)
         {
             _gapeService = gapeService;
             _siteService = siteService;
             _patchService = patchService;
             _lineService = lineService;
             _varietyService = varietyService;
+            _logger = logger;
         }
+
+        #endregion
+
+        #region Index
 
         [HttpGet]
         public async Task<IActionResult> Index(int? siteId, int? patchId, int? lineId, CancellationToken ct)
         {
+            _logger.LogInformation("Gape Index accessed. SiteId: {SiteId}, PatchId: {PatchId}, LineId: {LineId}",
+                siteId, patchId, lineId);
+
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Gape Index.");
                 return RedirectToAction("Login", "Auth");
             }
 
             try
             {
-                // Load sites for filter
                 var siteResponse = await _siteService.GetAllSitesAsync(session.Token, ct);
                 ViewBag.Sites = siteResponse?.ResponseData ?? new List<Models.Site.SiteMaster>();
+
                 ViewBag.SelectedSiteId = siteId;
                 ViewBag.SelectedPatchId = patchId;
                 ViewBag.SelectedLineId = lineId;
 
-                List<GapeMaster> gapes = new List<GapeMaster>();
+                List<GapeMaster> gapes = new();
 
                 if (lineId.HasValue)
                 {
                     var response = await _gapeService.GetAllGapesAsync(session.Token, lineId.Value, ct);
+
                     if (response?.IsSuccess == true)
                     {
-                        gapes = response.ResponseData ?? new List<GapeMaster>();
-                        
-                        // Fetch line details to show LineCode in the table
+                        gapes = response.ResponseData ?? new();
+
                         var lineResponse = await _lineService.GetLineByIdAsync(lineId.Value, session.Token, ct);
                         if (lineResponse?.IsSuccess == true && lineResponse.ResponseData != null)
                         {
@@ -74,25 +91,34 @@ namespace AbraqNurseryUI.Controllers
                     }
                     else
                     {
+                        _logger.LogWarning("Failed to load gape list. Message: {Message}", response?.Message);
                         ViewBag.Error = response?.Message ?? "Failed to load gap list.";
                     }
                 }
 
                 return View(gapes);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Error occurred in Gape Index.");
                 ViewBag.Error = "A connection error occurred. Please try again later.";
                 return View(new List<GapeMaster>());
             }
         }
 
+        #endregion
+
+        #region Add
+
         [HttpGet]
         public async Task<IActionResult> Add(int? siteId, int? patchId, int? lineId, CancellationToken ct)
         {
+            _logger.LogInformation("Gape Add GET accessed.");
+
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Gape Add GET.");
                 return RedirectToAction("Login", "Auth");
             }
 
@@ -100,8 +126,9 @@ namespace AbraqNurseryUI.Controllers
             {
                 await PopulateDropdowns(siteId ?? 0, patchId ?? 0, session.Token, ct);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Error loading dropdowns in Gape Add GET.");
                 ViewBag.Error = "Failed to load initial data. Please try again.";
             }
 
@@ -112,9 +139,12 @@ namespace AbraqNurseryUI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(GapeRequest request, int siteId, int patchId, CancellationToken ct)
         {
+            _logger.LogInformation("Gape Add POST triggered for LineId: {LineId}", request?.LineIdFK);
+
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Gape Add POST.");
                 return RedirectToAction("Login", "Auth");
             }
 
@@ -130,14 +160,17 @@ namespace AbraqNurseryUI.Controllers
 
                 if (response?.IsSuccess == true)
                 {
+                    _logger.LogInformation("Gape added successfully. GapCode: {GapCode}", request?.GapCode);
                     TempData["SuccessMessage"] = response.Message ?? "Gape entry added successfully!";
-                    return RedirectToAction(nameof(Add), new { siteId = siteId, patchId = patchId, lineId = request.LineIdFK });
+                    return RedirectToAction(nameof(Add), new { siteId, patchId, lineId = request.LineIdFK });
                 }
 
+                _logger.LogWarning("Failed to add gape. Message: {Message}", response?.Message);
                 ModelState.AddModelError("", response?.Message ?? "Failed to add gape entry. Please try again.");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Exception occurred while adding gape.");
                 ModelState.AddModelError("", "A connection error occurred. Please try again later.");
             }
 
@@ -145,37 +178,42 @@ namespace AbraqNurseryUI.Controllers
             return View(request);
         }
 
+        #endregion
+
+        #region Edit
+
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
+            _logger.LogInformation("Gape Edit GET called. Id: {Id}", id);
+
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Gape Edit GET.");
                 return RedirectToAction("Login", "Auth");
             }
 
             try
             {
                 var gapeResponse = await _gapeService.GetGapeByIdAsync(id, session.Token, ct);
+
                 if (gapeResponse?.IsSuccess == true && gapeResponse.ResponseData != null)
                 {
                     var gape = gapeResponse.ResponseData;
 
-                    // To pre-populate dropdowns, we need to trace back from Line -> Patch -> Site
+                    // Fetch Line and Patch details to get siteId and patchId for dropdowns
                     var lineResponse = await _lineService.GetLineByIdAsync(gape.LineIdFK, session.Token, ct);
+                    int patchId = lineResponse?.ResponseData?.PatchIdFK ?? 0;
+                    
                     int siteId = 0;
-                    int patchId = 0;
-
-                    if (lineResponse?.IsSuccess == true && lineResponse.ResponseData != null)
+                    if (patchId > 0)
                     {
-                        patchId = lineResponse.ResponseData.PatchIdFK;
                         var patchResponse = await _patchService.GetPatchByIdAsync(patchId, session.Token, ct);
-                        if (patchResponse?.IsSuccess == true && patchResponse.ResponseData != null)
-                        {
-                            siteId = patchResponse.ResponseData.SiteIDFK;
-                        }
+                        siteId = patchResponse?.ResponseData?.SiteIDFK ?? 0;
                     }
 
+                    // Populate all dropdowns (Varieties, Sites, Patches, Lines)
                     await PopulateDropdowns(siteId, patchId, session.Token, ct);
 
                     var request = new GapeRequest
@@ -192,11 +230,13 @@ namespace AbraqNurseryUI.Controllers
                     return View(request);
                 }
 
+                _logger.LogWarning("Failed to load gape details. Id: {Id}", id);
                 TempData["ErrorMessage"] = gapeResponse?.Message ?? "Failed to load gape details.";
                 return RedirectToAction(nameof(Index));
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Error occurred in Gape Edit GET.");
                 TempData["ErrorMessage"] = "A connection error occurred. Please try again.";
                 return RedirectToAction(nameof(Index));
             }
@@ -206,9 +246,12 @@ namespace AbraqNurseryUI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(GapeRequest request, int siteId, int patchId, CancellationToken ct)
         {
+            _logger.LogInformation("Gape Edit POST called. GapId: {GapId}", request?.GapId);
+
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Gape Edit POST.");
                 return RedirectToAction("Login", "Auth");
             }
 
@@ -224,14 +267,17 @@ namespace AbraqNurseryUI.Controllers
 
                 if (response?.IsSuccess == true)
                 {
+                    _logger.LogInformation("Gape updated successfully. GapId: {GapId}", request?.GapId);
                     TempData["SuccessMessage"] = response.Message ?? "Gape entry updated successfully!";
-                    return RedirectToAction(nameof(Index), new { siteId = siteId, patchId = patchId, lineId = request.LineIdFK });
+                    return RedirectToAction(nameof(Index), new { siteId, patchId, lineId = request.LineIdFK });
                 }
 
-                ModelState.AddModelError("", response?.Message ?? "Failed to update gape entry. Please try again.");
+                _logger.LogWarning("Failed to update gape. GapId: {GapId}", request?.GapId);
+                ModelState.AddModelError("", response?.Message ?? "Failed to update gape entry.");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Exception occurred while updating gape.");
                 ModelState.AddModelError("", "A connection error occurred. Please try again later.");
             }
 
@@ -239,130 +285,108 @@ namespace AbraqNurseryUI.Controllers
             return View(request);
         }
 
+        #endregion
+
+        #region Delete
+
+        [HttpGet]
+        public IActionResult Delete()
+        {
+            // Redirect to index if someone hits /Gape/Delete directly
+            return RedirectToAction(nameof(Index));
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id, CancellationToken ct)
         {
+            _logger.LogInformation("Gape Delete called. Id: {Id}", id);
+
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Gape Delete.");
                 return RedirectToAction("Login", "Auth");
             }
 
+            int? siteId = null, patchId = null, lineId = null;
+
             try
             {
-                // Fetch the existing record first
                 var gapeResponse = await _gapeService.GetGapeByIdAsync(id, session.Token, ct);
+
                 if (gapeResponse?.IsSuccess == true && gapeResponse.ResponseData != null)
                 {
                     var gape = gapeResponse.ResponseData;
-                    
-                    // Create request for update (soft delete)
-                    var request = new GapeRequest
+                    lineId = gape.LineIdFK;
+
+                    // Fetch Line and Patch details to get siteId and patchId for redirection
+                    var lineResponse = await _lineService.GetLineByIdAsync(gape.LineIdFK, session.Token, ct);
+                    if (lineResponse?.IsSuccess == true && lineResponse.ResponseData != null)
+                    {
+                        patchId = lineResponse.ResponseData.PatchIdFK;
+                        var patchResponse = await _patchService.GetPatchByIdAsync(patchId.Value, session.Token, ct);
+                        if (patchResponse?.IsSuccess == true && patchResponse.ResponseData != null)
+                        {
+                            siteId = patchResponse.ResponseData.SiteIDFK;
+                        }
+                    }
+
+                    var deleteRequest = new GapeRequest
                     {
                         GapId = gape.GapId,
                         LineIdFK = gape.LineIdFK,
+                        GapCode = gape.GapCode,
                         NoOfTrees = gape.NoOfTrees ?? 0,
                         TreeVariety = gape.TreeVariety,
-                        GapCode = gape.GapCode,
-                        IsActive = 0, // Soft delete
-                        Remaks = gape.Remaks
+                        Remaks = gape.Remaks,
+                        IsActive = 0 // Soft delete
                     };
 
-                    var updateResponse = await _gapeService.UpdateGapeAsync(request, session.Token, ct);
+                    var response = await _gapeService.UpdateGapeAsync(deleteRequest, session.Token, ct);
 
-                    if (updateResponse?.IsSuccess == true)
+                    if (response?.IsSuccess == true)
                     {
-                        TempData["SuccessMessage"] = "Gape entry deleted successfully!";
-                        
-                        // Trace back Site/Patch IDs for sticky filters
-                        var lineResponse = await _lineService.GetLineByIdAsync(gape.LineIdFK, session.Token, ct);
-                        if (lineResponse?.IsSuccess == true && lineResponse.ResponseData != null)
-                        {
-                            int patchId = lineResponse.ResponseData.PatchIdFK;
-                            var patchResponse = await _patchService.GetPatchByIdAsync(patchId, session.Token, ct);
-                            if (patchResponse?.IsSuccess == true && patchResponse.ResponseData != null)
-                            {
-                                ViewBag.DeletedSiteId = patchResponse.ResponseData.SiteIDFK;
-                                ViewBag.DeletedPatchId = patchId;
-                                ViewBag.DeletedLineId = gape.LineIdFK;
-                            }
-                        }
-
-                        return RedirectToAction(nameof(Index), new { 
-                            siteId = ViewBag.DeletedSiteId, 
-                            patchId = ViewBag.DeletedPatchId, 
-                            lineId = ViewBag.DeletedLineId 
-                        });
+                        _logger.LogInformation("Gape soft deleted successfully. Id: {Id}", id);
+                        TempData["SuccessMessage"] = response.Message ?? "Gape entry deleted successfully!";
                     }
-
-                    TempData["ErrorMessage"] = updateResponse?.Message ?? "Failed to delete gape entry.";
+                    else
+                    {
+                        _logger.LogWarning("Failed to delete gape. Id: {Id}, Message: {Message}", id, response?.Message);
+                        TempData["ErrorMessage"] = response?.Message ?? "Failed to delete gape entry.";
+                    }
                 }
                 else
                 {
+                    _logger.LogWarning("Gape not found for delete. Id: {Id}", id);
                     TempData["ErrorMessage"] = gapeResponse?.Message ?? "Gape record not found.";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Exception occurred while deleting gape. Id: {Id}", id);
                 TempData["ErrorMessage"] = "A connection error occurred. Please try again.";
             }
 
-            return RedirectToAction(nameof(Index), new { 
-                siteId = ViewBag.DeletedSiteId, 
-                patchId = ViewBag.DeletedPatchId, 
-                lineId = ViewBag.DeletedLineId 
-            });
+            return RedirectToAction(nameof(Index), new { siteId, patchId, lineId });
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetLinesByPatch(int patchId, CancellationToken ct)
-        {
-            var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
-            if (session == null || string.IsNullOrWhiteSpace(session.Token))
-            {
-                return Json(new { isSuccess = false, message = "Session expired" });
-            }
+        #endregion
 
-            var response = await _lineService.GetAllLinesAsync(session.Token, patchId, ct);
-            if (response?.IsSuccess == true)
-            {
-                return Json(new { isSuccess = true, data = response.ResponseData });
-            }
 
-            return Json(new { isSuccess = false, message = response?.Message ?? "Failed to fetch lines" });
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetPatchesBySite(int siteId, CancellationToken ct)
-        {
-            var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
-            if (session == null || string.IsNullOrWhiteSpace(session.Token))
-            {
-                return Json(new { isSuccess = false, message = "Session expired" });
-            }
-
-            var response = await _patchService.GetAllPatchesAsync(session.Token, siteId, ct);
-            if (response?.IsSuccess == true)
-            {
-                return Json(new { isSuccess = true, data = response.ResponseData });
-            }
-
-            return Json(new { isSuccess = false, message = response?.Message ?? "Failed to fetch patches" });
-        }
+        #region Private Methods
 
         private async Task PopulateDropdowns(int siteId, int patchId, string token, CancellationToken ct)
         {
-            // Fetch varieties from the new Variety management module
+            _logger.LogInformation("Populating dropdowns. SiteId: {SiteId}, PatchId: {PatchId}", siteId, patchId);
+
             var varietyResponse = await _varietyService.GetAllVarietiesAsync(token, ct);
             ViewBag.Varieties = varietyResponse?.ResponseData ?? new List<AbraqNurseryUI.Models.Variety.VarietyMaster>();
 
-            // Fetch sites
             var siteResponse = await _siteService.GetAllSitesAsync(token, ct);
             ViewBag.Sites = siteResponse?.ResponseData ?? new List<Models.Site.SiteMaster>();
             ViewBag.SelectedSiteId = siteId;
 
-            // Fetch patches if site is selected
             if (siteId > 0)
             {
                 var patchResponse = await _patchService.GetAllPatchesAsync(token, siteId, ct);
@@ -370,12 +394,69 @@ namespace AbraqNurseryUI.Controllers
                 ViewBag.SelectedPatchId = patchId;
             }
 
-            // Fetch lines if patch is selected
             if (patchId > 0)
             {
                 var lineResponse = await _lineService.GetAllLinesAsync(token, patchId, ct);
                 ViewBag.Lines = lineResponse?.ResponseData ?? new List<Models.Line.LineMaster>();
             }
         }
+
+        #endregion
+
+        #region AJAX Actions
+
+        [HttpGet]
+        [Route("Gape/GetPatchesBySite")]
+        public async Task<JsonResult> GetPatchesBySite(int siteId)
+        {
+            var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
+            if (session == null || string.IsNullOrWhiteSpace(session.Token))
+            {
+                return Json(new { isSuccess = false, message = "Session expired." });
+            }
+
+            try
+            {
+                var response = await _patchService.GetAllPatchesAsync(session.Token, siteId, CancellationToken.None);
+                if (response?.IsSuccess == true)
+                {
+                    return Json(new { isSuccess = true, data = response.ResponseData });
+                }
+                return Json(new { isSuccess = false, message = response?.Message ?? "Failed to load patches." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching patches for site {SiteId}", siteId);
+                return Json(new { isSuccess = false, message = "A connection error occurred." });
+            }
+        }
+
+        [HttpGet]
+        [Route("Gape/GetLinesByPatch")]
+        public async Task<JsonResult> GetLinesByPatch(int patchId)
+        {
+            var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
+            if (session == null || string.IsNullOrWhiteSpace(session.Token))
+            {
+                return Json(new { isSuccess = false, message = "Session expired." });
+            }
+
+            try
+            {
+                var response = await _lineService.GetAllLinesAsync(session.Token, patchId, CancellationToken.None);
+                if (response?.IsSuccess == true)
+                {
+                    return Json(new { isSuccess = true, data = response.ResponseData });
+                }
+                return Json(new { isSuccess = false, message = response?.Message ?? "Failed to load lines." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching lines for patch {PatchId}", patchId);
+                return Json(new { isSuccess = false, message = "A connection error occurred." });
+            }
+        }
+
+        #endregion
     }
 }

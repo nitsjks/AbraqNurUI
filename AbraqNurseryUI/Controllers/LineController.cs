@@ -13,44 +13,62 @@ namespace AbraqNurseryUI.Controllers
     [SessionCheck]
     public class LineController : Controller
     {
+        #region Fields
+
         private readonly ILineService _lineService;
         private readonly ISiteService _siteService;
         private readonly IPatchService _patchService;
+        private readonly ILogger<LineController> _logger;
 
-        public LineController(ILineService lineService, ISiteService siteService, IPatchService patchService)
+        #endregion
+
+        #region Constructor
+
+        public LineController(
+            ILineService lineService,
+            ISiteService siteService,
+            IPatchService patchService,
+            ILogger<LineController> logger)
         {
             _lineService = lineService;
             _siteService = siteService;
             _patchService = patchService;
+            _logger = logger;
         }
+
+        #endregion
+
+        #region Index
 
         [HttpGet]
         public async Task<IActionResult> Index(int? siteId, int? patchId, CancellationToken ct)
         {
+            _logger.LogInformation("Line Index accessed. SiteId: {SiteId}, PatchId: {PatchId}", siteId, patchId);
+
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Line Index.");
                 return RedirectToAction("Login", "Auth");
             }
 
             try
             {
-                // Load sites for dropdown
                 var siteResponse = await _siteService.GetAllSitesAsync(session.Token, ct);
                 ViewBag.Sites = siteResponse?.ResponseData ?? new List<Models.Site.SiteMaster>();
                 ViewBag.SelectedSiteId = siteId;
                 ViewBag.SelectedPatchId = patchId;
 
-                List<LineMaster> lines = new List<LineMaster>();
+                List<LineMaster> lines = new();
 
                 if (patchId.HasValue)
                 {
                     var response = await _lineService.GetAllLinesAsync(session.Token, patchId.Value, ct);
+
                     if (response?.IsSuccess == true)
                     {
-                        lines = response.ResponseData ?? new List<LineMaster>();
-                        
-                        // Fetch patch details to get the PatchCode
+                        lines = response.ResponseData ?? new();
+
                         var patchResponse = await _patchService.GetPatchByIdAsync(patchId.Value, session.Token, ct);
                         if (patchResponse?.IsSuccess == true && patchResponse.ResponseData != null)
                         {
@@ -62,31 +80,39 @@ namespace AbraqNurseryUI.Controllers
                     }
                     else
                     {
+                        _logger.LogWarning("Failed to load line list. Message: {Message}", response?.Message);
                         ViewBag.Error = response?.Message ?? "Failed to load line list.";
                     }
                 }
-                
+
                 return View(lines);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Error occurred in Line Index.");
                 ViewBag.Error = "A connection error occurred. Please try again later.";
                 return View(new List<LineMaster>());
             }
         }
 
+        #endregion
+
+        #region Add
+
         [HttpGet]
         public async Task<IActionResult> Add(int? siteId, int? patchId, CancellationToken ct)
         {
+            _logger.LogInformation("Line Add GET accessed.");
+
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Line Add GET.");
                 return RedirectToAction("Login", "Auth");
             }
 
             var sitesResponse = await _siteService.GetAllSitesAsync(session.Token, ct);
             ViewBag.Sites = sitesResponse?.ResponseData ?? new List<Models.Site.SiteMaster>();
-
             ViewBag.SelectedSiteId = siteId;
 
             return View(new LineRequest { PatchIdFK = patchId ?? 0 });
@@ -96,9 +122,12 @@ namespace AbraqNurseryUI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Add(LineRequest request, CancellationToken ct)
         {
+            _logger.LogInformation("Line Add POST triggered. PatchId: {PatchId}", request?.PatchIdFK);
+
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Line Add POST.");
                 return RedirectToAction("Login", "Auth");
             }
 
@@ -115,18 +144,22 @@ namespace AbraqNurseryUI.Controllers
 
                 if (response?.IsSuccess == true)
                 {
+                    _logger.LogInformation("Line added successfully. LineCode: {LineCode}", request?.LineCode);
+
                     TempData["SuccessMessage"] = response.Message ?? "Line added successfully!";
-                    // We need to find the siteId for this patch to redirect back correctly
+
                     var patchResponse = await _patchService.GetPatchByIdAsync(request.PatchIdFK, session.Token, ct);
                     int siteId = patchResponse?.ResponseData?.SiteIDFK ?? 0;
-                    
-                    return RedirectToAction(nameof(Add), new { siteId = siteId, patchId = request.PatchIdFK });
+
+                    return RedirectToAction(nameof(Add), new { siteId, patchId = request.PatchIdFK });
                 }
 
-                ModelState.AddModelError("", response?.Message ?? "Failed to add line. Please try again.");
+                _logger.LogWarning("Failed to add line. Message: {Message}", response?.Message);
+                ModelState.AddModelError("", response?.Message ?? "Failed to add line.");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Exception occurred while adding line.");
                 ModelState.AddModelError("", "A connection error occurred. Please try again later.");
             }
 
@@ -135,49 +168,38 @@ namespace AbraqNurseryUI.Controllers
             return View(request);
         }
 
-        [HttpGet]
-        public async Task<JsonResult> GetPatchesBySite(int siteId, CancellationToken ct)
-        {
-            var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
-            if (session == null || string.IsNullOrWhiteSpace(session.Token))
-            {
-                return Json(new { isSuccess = false, message = "Session expired" });
-            }
+        #endregion
 
-            var response = await _patchService.GetAllPatchesAsync(session.Token, siteId, ct);
-            if (response?.IsSuccess == true)
-            {
-                return Json(new { isSuccess = true, data = response.ResponseData });
-            }
+        #region Edit
 
-            return Json(new { isSuccess = false, message = response?.Message ?? "Failed to fetch patches" });
-        }
         [HttpGet]
+        [Route("Line/Edit/{id}")]
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
+            _logger.LogInformation("Line Edit GET called. Id: {Id}", id);
+
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Line Edit GET.");
                 return RedirectToAction("Login", "Auth");
             }
 
             try
             {
                 var lineResponse = await _lineService.GetLineByIdAsync(id, session.Token, ct);
+
                 if (lineResponse?.IsSuccess == true && lineResponse.ResponseData != null)
                 {
                     var line = lineResponse.ResponseData;
-                    
-                    // We need the site info to populate the site dropdown and load patches
+
                     var patchResponse = await _patchService.GetPatchByIdAsync(line.PatchIdFK, session.Token, ct);
                     int siteId = patchResponse?.ResponseData?.SiteIDFK ?? 0;
 
-                    // Fetch sites for dropdown
                     var siteResponse = await _siteService.GetAllSitesAsync(session.Token, ct);
                     ViewBag.Sites = siteResponse?.ResponseData ?? new List<Models.Site.SiteMaster>();
                     ViewBag.SelectedSiteId = siteId;
 
-                    // Fetch patches for the site
                     if (siteId > 0)
                     {
                         var patchesResponse = await _patchService.GetAllPatchesAsync(session.Token, siteId, ct);
@@ -196,30 +218,36 @@ namespace AbraqNurseryUI.Controllers
                     return View(editRequest);
                 }
 
+                _logger.LogWarning("Failed to load line details. Id: {Id}", id);
                 TempData["ErrorMessage"] = lineResponse?.Message ?? "Failed to load line details.";
                 return RedirectToAction(nameof(Index));
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                TempData["ErrorMessage"] = "A connection error occurred. Please try again later.";
+                _logger.LogError(ex, "Exception occurred in Line Edit GET.");
+                TempData["ErrorMessage"] = "A connection error occurred.";
                 return RedirectToAction(nameof(Index));
             }
         }
 
         [HttpPost]
+        [Route("Line/Edit/{id}")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(LineRequest request, CancellationToken ct)
         {
-            if (!ModelState.IsValid)
-            {
-                await PopulateDropdownsForEdit(request.PatchIdFK, ct);
-                return View(request);
-            }
+            _logger.LogInformation("Line Edit POST triggered. LineId: {LineId}", request?.LineId);
 
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Line Edit POST.");
                 return RedirectToAction("Login", "Auth");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await PopulateBranchDropdowns(request.PatchIdFK, session.Token, ct);
+                return View(request);
             }
 
             try
@@ -228,100 +256,141 @@ namespace AbraqNurseryUI.Controllers
 
                 if (response?.IsSuccess == true)
                 {
+                    _logger.LogInformation("Line updated successfully. LineId: {LineId}", request?.LineId);
                     TempData["SuccessMessage"] = response.Message ?? "Line updated successfully!";
-                    
-                    // Fetch siteId to preserve filters
+
                     var patchResponse = await _patchService.GetPatchByIdAsync(request.PatchIdFK, session.Token, ct);
                     int siteId = patchResponse?.ResponseData?.SiteIDFK ?? 0;
-                    
-                    return RedirectToAction(nameof(Index), new { siteId = siteId, patchId = request.PatchIdFK });
+
+                    return RedirectToAction(nameof(Index), new { siteId, patchId = request.PatchIdFK });
                 }
 
-                ModelState.AddModelError("", response?.Message ?? "Failed to update line. Please try again.");
+                _logger.LogWarning("Failed to update line. Message: {Message}", response?.Message);
+                ModelState.AddModelError("", response?.Message ?? "Failed to update line.");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Exception occurred while updating line.");
                 ModelState.AddModelError("", "A connection error occurred. Please try again later.");
             }
 
-            await PopulateDropdownsForEdit(request.PatchIdFK, ct);
+            await PopulateBranchDropdowns(request.PatchIdFK, session.Token, ct);
             return View(request);
         }
 
-        private async Task PopulateDropdownsForEdit(int patchId, CancellationToken ct)
+        private async Task PopulateBranchDropdowns(int patchId, string token, CancellationToken ct)
         {
-            var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
-            if (session == null) return;
+            var patchResponse = await _patchService.GetPatchByIdAsync(patchId, token, ct);
+            int siteId = patchResponse?.ResponseData?.SiteIDFK ?? 0;
 
-            // Fetch sites
-            var siteResponse = await _siteService.GetAllSitesAsync(session.Token, ct);
+            var siteResponse = await _siteService.GetAllSitesAsync(token, ct);
             ViewBag.Sites = siteResponse?.ResponseData ?? new List<Models.Site.SiteMaster>();
+            ViewBag.SelectedSiteId = siteId;
 
-            // Fetch current site for the patch
-            var patchDetails = await _patchService.GetPatchByIdAsync(patchId, session.Token, ct);
-            if (patchDetails?.IsSuccess == true && patchDetails.ResponseData != null)
+            if (siteId > 0)
             {
-                int siteId = patchDetails.ResponseData.SiteIDFK;
-                ViewBag.SelectedSiteId = siteId;
-
-                // Load patches for that site
-                var patchesResponse = await _patchService.GetAllPatchesAsync(session.Token, siteId, ct);
+                var patchesResponse = await _patchService.GetAllPatchesAsync(token, siteId, ct);
                 ViewBag.Patches = patchesResponse?.ResponseData ?? new List<Models.Patch.PatchMaster>();
             }
         }
+
+        #endregion
+
+        #region Delete
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id, CancellationToken ct)
         {
+            _logger.LogInformation("Line Delete called. Id: {Id}", id);
+
             var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
             if (session == null || string.IsNullOrWhiteSpace(session.Token))
             {
+                _logger.LogWarning("Session expired in Line Delete.");
                 return RedirectToAction("Login", "Auth");
             }
 
             try
             {
                 var lineResponse = await _lineService.GetLineByIdAsync(id, session.Token, ct);
+
                 if (lineResponse?.IsSuccess == true && lineResponse.ResponseData != null)
                 {
                     var line = lineResponse.ResponseData;
+
                     var deleteRequest = new LineRequest
                     {
                         LineId = line.LineId,
                         PatchIdFK = line.PatchIdFK,
                         LineCode = line.LineCode ?? string.Empty,
                         Remaks = line.Remaks,
-                        IsActive = 0 // Soft delete
+                        IsActive = 0
                     };
 
                     var response = await _lineService.UpdateLineAsync(deleteRequest, session.Token, ct);
 
                     if (response?.IsSuccess == true)
                     {
+                        _logger.LogInformation("Line soft deleted successfully. Id: {Id}", id);
                         TempData["SuccessMessage"] = "Line deleted successfully!";
-                        
-                        // Fetch siteId to preserve filters
+
                         var patchResponse = await _patchService.GetPatchByIdAsync(line.PatchIdFK, session.Token, ct);
                         ViewBag.DeletedSiteId = patchResponse?.ResponseData?.SiteIDFK ?? 0;
                         ViewBag.DeletedPatchId = line.PatchIdFK;
                     }
                     else
                     {
+                        _logger.LogWarning("Failed to delete line. Id: {Id}", id);
                         TempData["ErrorMessage"] = response?.Message ?? "Failed to delete line.";
                     }
                 }
                 else
                 {
+                    _logger.LogWarning("Line not found for delete. Id: {Id}", id);
                     TempData["ErrorMessage"] = lineResponse?.Message ?? "Line not found.";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Exception occurred while deleting line.");
                 TempData["ErrorMessage"] = "A connection error occurred while deleting the line.";
             }
 
-            return RedirectToAction(nameof(Index), new { siteId = ViewBag.DeletedSiteId, patchId = ViewBag.DeletedPatchId });
+            return RedirectToAction(nameof(Index),
+                new { siteId = ViewBag.DeletedSiteId, patchId = ViewBag.DeletedPatchId });
         }
+
+        #endregion
+
+        #region AJAX Actions
+
+        [HttpGet]
+        [Route("Line/GetPatchesBySite")]
+        public async Task<JsonResult> GetPatchesBySite(int siteId)
+        {
+            var session = HttpContext.Session.GetObject<UserSession>(SessionKeys.UserSession);
+            if (session == null || string.IsNullOrWhiteSpace(session.Token))
+            {
+                return Json(new { isSuccess = false, message = "Session expired." });
+            }
+
+            try
+            {
+                var response = await _patchService.GetAllPatchesAsync(session.Token, siteId, CancellationToken.None);
+                if (response?.IsSuccess == true)
+                {
+                    return Json(new { isSuccess = true, data = response.ResponseData });
+                }
+                return Json(new { isSuccess = false, message = response?.Message ?? "Failed to load patches." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching patches for site {SiteId}", siteId);
+                return Json(new { isSuccess = false, message = "A connection error occurred." });
+            }
+        }
+
+        #endregion
     }
 }
